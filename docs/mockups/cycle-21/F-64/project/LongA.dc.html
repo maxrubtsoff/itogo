@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Длинный долг · график</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="slitok.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F0E}</style>
+</helmet>
+<div class="scr" style="height: 1560px; color: #EEF3F0; font-family: 'Golos Text', sans-serif">
+  <div class="hdr" style="height: 72px">
+    <button class="icbtn" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="col" style="flex: 1; gap: 4px; min-width: 0">
+      <h1 class="h-deep">Родителям, на квартиру</h1>
+      <span class="s12 muted">Я должен · с января 2026</span>
+    </div>
+    <button class="icbtn" aria-label="Ещё"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+  </div>
+
+  <div class="panel mx glow-rose" style="margin-top: 8px; padding: 20px; border-radius: 22px">
+    <div class="a-hero">800 000 ₽</div>
+    <div class="s14 muted" style="margin-top: 6px">вернул <span class="a-small" style="color: #EEF3F0">400 000</span> из <span class="a-small" style="color: #EEF3F0">1 200 000 ₽</span></div>
+    <div class="bar" style="margin-top: 16px; height: 6px; border-radius: 3px"><i style="width: 33.3%; background: var(--rose); border-radius: 3px"></i><span class="tick" style="left: 34.2%; top: -4px; height: 14px"></span></div>
+    <div class="row" style="gap: 8px; margin-top: 14px"><span class="dot" style="background: var(--coral)"></span><span class="s14">Отстаю на 10 000 ₽ · просрочка 24 дня</span></div>
+    <div class="s12 muted" style="margin-top: 6px">Ещё 80 платежей · до 10 декабря 2035</div>
+  </div>
+
+  <div class="panel mx" style="margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+    <div class="col" style="flex: 1; gap: 3px">
+      <span class="s12 muted">10 мая</span>
+      <span class="a-row">10 000 ₽</span>
+      <span class="s12 coral">просрочен</span>
+    </div>
+    <button class="btn-brass sm">Отметить</button>
+  </div>
+
+  <div class="panel mx" style="margin-top: 12px; padding: 16px">
+    <div class="row" style="justify-content: space-between; min-height: 24px">
+      <sc-if value="{{isA2}}" hint-placeholder-val="{{false}}">
+        <span class="row brass2 s16" style="gap: 4px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>2029</span>
+      </sc-if>
+      <sc-if value="{{notA2}}" hint-placeholder-val="{{true}}"><span class="s16" style="font-weight: 600">План и факт</span></sc-if>
+      <span class="s12 muted">{{chartMeta}}</span>
+    </div>
+    <div class="s13" style="margin-top: 10px; min-height: 18px"><span class="brass2">{{capLead}}</span><span class="muted">{{capRest}}</span></div>
+
+    <!-- A / A2 / B-окно: столбики во всю ширину -->
+    <sc-if value="{{hasBars}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{isB}}" hint-placeholder-val="{{false}}">
+        <svg width="326" height="120" viewBox="0 0 326 120" style="display: block; margin-top: 8px" role="img" aria-label="Накоплено за весь срок: план и факт почти совпадают">
+          <line x1="0" y1="110" x2="326" y2="110" stroke="rgba(255,255,255,.08)"/>
+          <line x1="0" y1="10" x2="326" y2="10" stroke="rgba(255,255,255,.05)"/>
+          <line x1="0" y1="110" x2="326" y2="10" stroke="#56655F" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polyline points="0,110 32.6,100 65.2,90 97.8,80 111.4,77" fill="none" stroke="#E58FB4" stroke-width="2.2"/>
+          <line x1="111.4" y1="4" x2="111.4" y2="110" stroke="#EEF3F0" stroke-opacity=".35"/>
+          <circle cx="111.4" cy="77" r="4" fill="#E58FB4" stroke="#0A0F0E" stroke-width="2"/>
+          <text x="0" y="119" font-family="Golos Text" font-size="10" fill="#8EA39B">2026</text>
+          <text x="96" y="119" font-family="Golos Text" font-size="10" fill="#F0C878">сегодня</text>
+          <text x="302" y="119" font-family="Golos Text" font-size="10" fill="#8EA39B">2035</text>
+        </svg>
+        <div class="row" style="justify-content: space-between; margin-top: 16px"><span class="s14" style="font-weight: 600">2029</span><span class="s12 muted">ближайшие месяцы</span></div>
+      </sc-if>
+      <div style="position: relative; display: flex; gap: 6px; align-items: flex-end; margin-top: 10px">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="10">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end">
+            <span style="{{b.dotStyle}}"></span>
+            <div style="{{b.boxStyle}}"><div style="{{b.fillStyle}}"></div></div>
+            <span style="{{b.labStyle}}">{{b.lab}}</span>
+          </div>
+        </sc-for>
+        <div style="{{todayStyle}}"></div>
+      </div>
+    </sc-if>
+
+    <!-- C: сетка 10 лет × 12 месяцев -->
+    <sc-if value="{{isC}}" hint-placeholder-val="{{false}}">
+      <div class="col" style="gap: 4px; margin-top: 8px">
+        <div style="display: flex; gap: 3px; padding-left: 40px">
+          <sc-for list="{{monthLetters}}" as="l" hint-placeholder-count="12"><span style="flex: 1; text-align: center; font-size: 9px; color: var(--muted)">{{l}}</span></sc-for>
+        </div>
+        <sc-for list="{{grid}}" as="r" hint-placeholder-count="10">
+          <div style="display: flex; gap: 3px; align-items: center">
+            <span style="{{r.labStyle}}">{{r.y}}</span>
+            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><span style="{{c}}"></span></sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- D: лента месяцев с прокруткой -->
+    <sc-if value="{{isD}}" hint-placeholder-val="{{false}}">
+      <div style="position: relative; overflow: hidden; margin-top: 10px">
+        <div style="display: flex; gap: 6px; align-items: flex-end; width: max-content">
+          <sc-for list="{{strip}}" as="b" hint-placeholder-count="15">
+            <sc-if value="{{b.isBar}}" hint-placeholder-val="{{true}}">
+              <div style="width: 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end">
+                <span style="{{b.dotStyle}}"></span>
+                <div style="{{b.boxStyle}}"><div style="{{b.fillStyle}}"></div></div>
+                <span style="{{b.labStyle}}">{{b.lab}}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{b.isSep}}" hint-placeholder-val="{{false}}">
+              <div style="width: 1px; height: 112px; background: rgba(255,255,255,.12); position: relative"><span style="position: absolute; top: -2px; left: 4px; font-size: 10px; color: var(--muted)">{{b.lab}}</span></div>
+            </sc-if>
+            <sc-if value="{{b.isToday}}" hint-placeholder-val="{{false}}">
+              <div style="width: 1px; height: 104px; background: #EEF3F0; opacity: .35; margin-bottom: 16px"></div>
+            </sc-if>
+          </sc-for>
+        </div>
+        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 28px; background: linear-gradient(90deg, #151D1B, rgba(21,29,27,0))"></div>
+        <div style="position: absolute; right: 0; top: 0; bottom: 0; width: 28px; background: linear-gradient(270deg, #131B19, rgba(19,27,25,0))"></div>
+      </div>
+      <div style="position: relative; height: 3px; border-radius: 2px; background: var(--inset); margin-top: 12px">
+        <span style="position: absolute; left: 25%; width: 12.5%; top: 0; bottom: 0; border-radius: 2px; background: var(--faint)"></span>
+        <span style="position: absolute; left: 34.2%; top: -3px; width: 2px; height: 9px; background: var(--brass2); border-radius: 1px"></span>
+      </div>
+    </sc-if>
+
+    <div class="row" style="gap: 14px; margin-top: 14px; flex-wrap: wrap">
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--rose)"></span>вернул</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; border: 1.5px dashed var(--faint)"></span>план</span>
+      <span class="row s12 muted" style="gap: 6px"><span class="dot" style="background: var(--brass2)"></span>позже</span>
+      <span class="row s12 muted" style="gap: 6px"><span class="dot" style="background: var(--coral)"></span>просрочен</span>
+    </div>
+  </div>
+
+  <!-- График по годам -->
+  <div class="mx" style="margin-top: 24px"><span class="s16" style="font-weight: 600">График</span></div>
+  <div class="mx" style="margin-top: 4px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+      <div class="listrow" style="min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line)">
+        <span class="dot" style="{{g.dot}}"></span>
+        <div class="col" style="flex: 1; gap: 3px">
+          <span class="s16" style="font-weight: 500">{{g.y}}</span>
+          <span style="{{g.subStyle}}">{{g.sub}}</span>
+        </div>
+        <span class="a-small" style="{{g.amtStyle}}">{{g.amt}}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8EA39B" stroke-width="2" aria-hidden="true"><path d="{{g.chev}}"/></svg>
+      </div>
+      <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}">
+        <div style="margin-left: 4px; padding-left: 14px; border-left: 1px solid var(--line)">
+          <sc-for list="{{g.rows}}" as="p" hint-placeholder-count="7">
+            <div class="listrow" style="min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line)">
+              <span class="dot" style="{{p.dot}}"></span>
+              <div class="col" style="flex: 1; gap: 2px">
+                <span class="s14">{{p.d}}</span>
+                <sc-if value="{{p.sub}}" hint-placeholder-val="{{false}}"><span style="{{p.subStyle}}">{{p.sub}}</span></sc-if>
+              </div>
+              <sc-if value="{{p.overdue}}" hint-placeholder-val="{{false}}"><span class="tag coral">просрочен</span></sc-if>
+              <span class="a-small" style="{{p.amtStyle}}">10 000 ₽</span>
+            </div>
+          </sc-for>
+          <div class="row" style="height: 40px"><span class="s13 muted">Ещё 5 платежей</span></div>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","A2","B","C","D"],"default":"A"},"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.variant ?? 'A';
+    const COL = { ok: 'var(--mint)', late: 'var(--brass2)', over: 'var(--coral)', fut: 'var(--faint)', now: 'var(--brass2)' };
+    // state of planned payment i (0 = Jan 2026 … 119 = Dec 2035); today = 3 Jun 2029 (i 41 is due 10 Jun)
+    const st = (i) => (i === 14 || i === 39) ? 'late' : i === 40 ? 'over' : i < 40 ? 'ok' : 'fut';
+    const bar = (lab, fill, s, sel, h) => ({
+      lab,
+      dotStyle: `width:6px;height:6px;border-radius:3px;margin-bottom:6px;background:${s === 'late' ? COL.late : s === 'over' ? COL.over : 'transparent'}`,
+      boxStyle: `width:100%;height:${h}px;border-radius:5px;position:relative;overflow:hidden;box-sizing:border-box;border:${s === 'fut' ? '1.5px dashed var(--faint)' : sel ? '1.5px solid var(--brass2)' : '1.5px solid rgba(229,143,180,.35)'}`,
+      fillStyle: `position:absolute;left:0;right:0;bottom:0;height:${Math.round(fill * 100)}%;background:var(--rose)`,
+      labStyle: `margin-top:6px;font-size:10px;white-space:nowrap;color:${sel ? 'var(--brass2)' : 'var(--muted)'}`
+    });
+    const M = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+    let bars = [], chartMeta = '', capLead = '', capRest = '', todayStyle = 'display:none';
+    if (v === 'A') {
+      const fills = [1, 1, 1, 0.333, 0, 0, 0, 0, 0, 0];
+      bars = fills.map((f, k) => {
+        const y = 2026 + k;
+        const s = y === 2027 ? 'late' : y === 2029 ? 'over' : y < 2029 ? 'ok' : 'fut';
+        return bar(`’${String(y).slice(2)}`, f, s, y === 2029, 96);
+      });
+      chartMeta = '10 лет'; capLead = '2029'; capRest = ' · вернул 40 000 из 120 000 · май просрочен';
+      todayStyle = 'position:absolute;left:33.4%;top:0;bottom:18px;width:1px;background:#EEF3F0;opacity:.35';
+    } else if (v === 'A2' || v === 'B') {
+      bars = M.map((m, k) => {
+        const i = 36 + k, s = st(i);
+        return bar(m, s === 'ok' || s === 'late' ? 1 : 0, s, i === 40, v === 'B' ? 64 : 96);
+      });
+      chartMeta = v === 'A2' ? '12 платежей' : '120 платежей';
+      capLead = v === 'A2' ? '10 мая' : 'Весь срок';
+      capRest = v === 'A2' ? ' · 10 000 ₽ · не пришло · просрочен' : ' · по плану 410 000 · вернул 400 000';
+      todayStyle = `position:absolute;left:41.9%;top:0;bottom:18px;width:1px;background:#EEF3F0;opacity:.35`;
+    }
+    if (v === 'D') { chartMeta = '120 платежей'; capLead = '10 мая'; capRest = ' · 10 000 ₽ · не пришло · просрочен'; }
+    if (v === 'C') { chartMeta = '120 платежей'; capLead = 'Май 2029'; capRest = ' · 10 000 ₽ · не пришло · просрочен'; }
+
+    // C grid
+    const grid = [];
+    for (let r = 0; r < 10; r++) {
+      const cells = [];
+      for (let m = 0; m < 12; m++) {
+        const i = r * 12 + m, s = st(i);
+        let css = 'flex:1;height:20px;border-radius:5px;box-sizing:border-box;position:relative;';
+        if (s === 'ok') css += 'background:var(--rose);opacity:.85';
+        else if (s === 'late') css += 'background:var(--rose);box-shadow:inset 0 0 0 2px var(--brass2)';
+        else if (s === 'over') css += 'background:rgba(255,132,104,.18);border:1.5px solid var(--coral)';
+        else if (i === 41) css += 'border:1.5px solid var(--brass2)';
+        else css += 'border:1px dashed rgba(86,101,95,.8)';
+        cells.push(css);
+      }
+      const y = 2026 + r;
+      grid.push({ y, cells, labStyle: `width:37px;font-size:11px;font-family:Unbounded,sans-serif;color:${y === 2029 ? 'var(--brass2)' : 'var(--muted)'}` });
+    }
+
+    // D strip: Jul 2028 … Sep 2029, year divider, today line
+    const strip = [];
+    for (let i = 30; i <= 44; i++) {
+      if (i === 36) strip.push({ isSep: true, lab: '2029' });
+      if (i === 41) strip.push({ isToday: true });
+      const s = st(i);
+      strip.push(Object.assign({ isBar: true }, bar(M[i % 12], s === 'ok' || s === 'late' ? 1 : 0, s, i === 40, 80)));
+    }
+
+    // list by years
+    const q = 'font-size:12px;color:var(--muted)';
+    const done = (y, extra) => ({ y, sub: 'вернул 120 000 из 120 000' + (extra || ''), subStyle: q, dot: `background:${COL.ok}`, amt: '120 000 ₽', amtStyle: 'color:#EEF3F0', chev: 'M6 9l6 6 6-6', open: false });
+    const rows = [
+      { d: '10 января', sub: 'Оплачен', subStyle: q, dot: `background:${COL.ok}`, amtStyle: 'color:#EEF3F0' },
+      { d: '10 февраля', sub: 'Оплачен', subStyle: q, dot: `background:${COL.ok}`, amtStyle: 'color:#EEF3F0' },
+      { d: '10 марта', sub: 'Оплачен', subStyle: q, dot: `background:${COL.ok}`, amtStyle: 'color:#EEF3F0' },
+      { d: '10 апреля', sub: 'Оплачен 10 мая · на 30 дней позже', subStyle: 'font-size:12px;color:var(--brass2)', dot: `background:${COL.late}`, amtStyle: 'color:#EEF3F0' },
+      { d: '10 мая', sub: 'не пришло', subStyle: 'font-size:12px;color:var(--coral)', dot: `background:${COL.over}`, amtStyle: 'color:#EEF3F0', overdue: true },
+      { d: '10 июня', sub: 'через 7 дней', subStyle: q, dot: `background:${COL.fut}`, amtStyle: 'color:var(--muted)' },
+      { d: '10 июля', sub: '', subStyle: q, dot: `background:${COL.fut}`, amtStyle: 'color:var(--muted)' }
+    ];
+    const groups = [
+      done('2026'),
+      done('2027', ' · 1 позже'),
+      done('2028'),
+      { y: '2029', sub: 'вернул 40 000 из 120 000 · 1 просрочен', subStyle: 'font-size:12px;color:var(--coral)', dot: `background:${COL.over}`, amt: '120 000 ₽', amtStyle: 'color:#EEF3F0', chev: 'M6 15l6-6 6 6', open: true, rows },
+      { y: '2030', sub: '12 платежей', subStyle: q, dot: `background:${COL.fut}`, amt: '120 000 ₽', amtStyle: 'color:var(--muted)', chev: 'M6 9l6 6 6-6', open: false },
+      { y: '2031–2035', sub: '5 лет · 60 платежей', subStyle: q, dot: `background:${COL.fut}`, amt: '600 000 ₽', amtStyle: 'color:var(--muted)', chev: 'M6 9l6 6 6-6', open: false }
+    ];
+
+    return {
+      isA2: v === 'A2', notA2: v !== 'A2', isB: v === 'B', isC: v === 'C', isD: v === 'D',
+      hasBars: v === 'A' || v === 'A2' || v === 'B',
+      bars, chartMeta, capLead, capRest, todayStyle,
+      monthLetters: ['я', 'ф', 'м', 'а', 'м', 'и', 'и', 'а', 'с', 'о', 'н', 'д'],
+      grid, strip, groups
+    };
+  }
+}
+</script>
+</body>
+</html>
