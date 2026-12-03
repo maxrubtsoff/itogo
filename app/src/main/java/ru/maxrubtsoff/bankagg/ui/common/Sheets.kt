@@ -134,6 +134,8 @@ internal object ImeRoom {
 /** What one sheet has seen of the keyboard: how tall it got, and whether it has started to go. */
 private class ImeSeen {
     var peak = 0
+    /** The tallest gesture bar seen by the sheet: some windows report it 0 while the keyboard is up or going (B-134). */
+    var barsPeak = 0
     var leaving = false
     var released by mutableStateOf(false)
 
@@ -170,7 +172,8 @@ private fun ImeReserve(navBarPx: Int) {
                 seen.commit()
             }
             val held = if (lastImePx > 0) lastImePx else fallback
-            val height = ImeRoom.height(held, now, maxOf(bars.getBottom(this), navBarPx), seen.leaving, seen.released)
+            seen.barsPeak = maxOf(seen.barsPeak, bars.getBottom(this), navBarPx)
+            val height = ImeRoom.height(held, now, seen.barsPeak, seen.leaving, seen.released)
             val placeable = measurable.measure(constraints)
             layout(placeable.width, height) {}
         }
