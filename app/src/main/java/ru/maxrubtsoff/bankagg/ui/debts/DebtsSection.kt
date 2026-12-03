@@ -113,9 +113,10 @@ fun DebtsSection(vm: DebtsViewModel, onOpen: (String) -> Unit, onCreate: (DebtSi
             }
         } else {
             Spacer(Modifier.height(12.dp))
+            val one = b.visibleSides.size < 2
             SidesPanel(b.owedToMe, b.iOwe, b.visibleSides)
-            if (b.owedToMe.open.isNotEmpty()) SideGroup(b.owedToMe, Modifier.padding(top = 22.dp), today, onOpen)
-            if (b.iOwe.open.isNotEmpty()) SideGroup(b.iOwe, Modifier.padding(top = if (b.owedToMe.open.isNotEmpty()) 14.dp else 22.dp), today, onOpen)
+            if (b.owedToMe.open.isNotEmpty()) SideGroup(b.owedToMe, Modifier.padding(top = if (one) 8.dp else 22.dp), today, onOpen, header = !one)
+            if (b.iOwe.open.isNotEmpty()) SideGroup(b.iOwe, Modifier.padding(top = if (one) 8.dp else if (b.owedToMe.open.isNotEmpty()) 14.dp else 22.dp), today, onOpen, header = !one)
             if (archive.isNotEmpty()) {
                 Column(Modifier.padding(top = 6.dp)) {
                     HorizontalDivider(color = Slitok.Line)
@@ -194,9 +195,9 @@ private fun SideHalf(s: DebtSideSummary, hide: Boolean, modifier: Modifier) {
 }
 
 @Composable
-private fun SideGroup(s: DebtSideSummary, modifier: Modifier, today: LocalDate, onOpen: (String) -> Unit) {
+private fun SideGroup(s: DebtSideSummary, modifier: Modifier, today: LocalDate, onOpen: (String) -> Unit, header: Boolean) {
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (header) Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(DebtText.side(s.side).uppercase(), style = MaterialTheme.typography.labelSmall, color = Slitok.Muted, modifier = Modifier.weight(1f))
             MoneyText(DebtText.whole(s.remainingTotal).format(), style = MaterialTheme.typography.labelSmall, color = Slitok.Muted)
         }
