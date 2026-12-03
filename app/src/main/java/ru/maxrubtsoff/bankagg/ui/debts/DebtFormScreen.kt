@@ -162,9 +162,7 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
     val valid = errors.isEmpty() && loaded
     val canTry = loaded && errors.all { it == DebtDraftError.PAYMENT_TOO_SMALL || it == DebtDraftError.TOO_MANY_PAYMENTS }
     // The payment counted from the last date: the first row of the schedule that date makes.
-    val derivedPayment = if (lead == Lead.DATE) remember(draft) {
-        draft.copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it).firstOrNull()?.amount }?.let { moneyInput(it) }.orEmpty()
-    } else ""
+    val derivedPayment = if (lead == Lead.DATE) remember(draft) { draft.paymentFromEnd()?.let { moneyInput(it) }.orEmpty() } else ""
     val resolvedEnd = draft.resolvedEnd()
     val plan = remember(draft) { vm.preview(draft) }
     val pastRows = if (id == null) plan.filter { !it.date.isAfter(today) } else emptyList()
@@ -190,6 +188,7 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
                         RepayPeriod.entries.forEach { p ->
                             SlitokChip(periodTitle(p), selected = p == period, onClick = {
                                 period = p
+                                if (p == RepayPeriod.ONCE || p == RepayPeriod.FREE) lead = Lead.DATE
                                 first = null
                                 if (!endTouched || p == RepayPeriod.FREE) end = defaultEnd(p, start)
                                 if (p == RepayPeriod.FREE) endTouched = false

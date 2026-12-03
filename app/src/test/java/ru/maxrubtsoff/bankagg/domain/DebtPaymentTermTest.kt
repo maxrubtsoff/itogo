@@ -168,4 +168,21 @@ class DebtPaymentTermTest {
         assertNotNull(DebtText.paymentError(draft(pay = 1_000)))
         assertNotNull(DebtText.paymentIssue(draft(pay = 1_000)))
     }
+
+    @Test fun flat_too_many_payments_is_too_many() {
+        val d = draft(principal = 11_000_000, pay = 1_000, method = InterestMethod.FLAT, rateBp = 900)
+        assertTrue(DebtDraftError.TOO_MANY_PAYMENTS in d.errors())
+    }
+
+    @Test fun payment_from_end_gives_same_term() {
+        for (m in listOf(InterestMethod.NONE, InterestMethod.DIFFERENTIATED, InterestMethod.ANNUITY)) {
+            val byDate = draft(principal = 1_200_000, byPayment = false, end = LocalDate.of(2027, 9, 1), method = m, rateBp = if (m == InterestMethod.NONE) null else 900)
+            val pay = byDate.paymentFromEnd()!!
+            val back = byDate.copy(byPayment = true, payment = pay)
+            assertEquals(m.name, byDate.endDate, back.resolvedEnd())
+        }
+        // DIFFERENTIATED shows the body, not the body with interest
+        val diff = draft(principal = 1_200_000, byPayment = false, end = LocalDate.of(2027, 9, 1), method = InterestMethod.DIFFERENTIATED, rateBp = 900)
+        assertEquals(rub(100_000), diff.paymentFromEnd())
+    }
 }

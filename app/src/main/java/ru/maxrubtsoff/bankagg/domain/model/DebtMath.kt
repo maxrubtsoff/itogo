@@ -96,6 +96,7 @@ object DebtMath {
                 PaymentTerm.TooMany
             }
             InterestMethod.FLAT -> {
+                if (ceilDiv(s, pay) > MAX_PAYMENTS) return PaymentTerm.TooMany
                 var n = max(1L, ceilDiv(s, pay)).toInt()
                 while (n <= MAX_PAYMENTS) {
                     val days = max(0L, ChronoUnit.DAYS.between(start, nthDate(start, first, period, n)))

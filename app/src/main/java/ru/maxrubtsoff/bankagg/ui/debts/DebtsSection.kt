@@ -165,7 +165,7 @@ private fun SidesPanel(toMe: DebtSideSummary, byMe: DebtSideSummary, visible: Li
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp)) {
             if (visible.size < 2) {
                 // One side — one plate across the width, no net (it would repeat the sum).
-                SideHalf(visible.first(), hide, Modifier.fillMaxWidth())
+                SideHalf(visible.firstOrNull() ?: return@Column, hide, Modifier.fillMaxWidth())
             } else {
                 // No intrinsic height: the sums shrink to fit (AmountText measures in a subcompose), so the
                 // divider is drawn on the left edge of the right half instead.

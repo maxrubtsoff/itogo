@@ -34,6 +34,15 @@ data class DebtDraft(
         if (!paymentMode || principal == null || principal.minor <= 0L || payment == null || payment.minor <= 0L) null
         else DebtMath.termByPayment(principal, startDate, firstPaymentDate, period, termTerms(), payment)
 
+    /**
+     * The payment the typed end date makes (F-65), for the form to show as counted: the first row of that schedule
+     * (the body for DIFFERENTIATED, where the payment is the body); null while the draft has errors.
+     */
+    fun paymentFromEnd(): Money? {
+        val plan = copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it) }?.firstOrNull() ?: return null
+        return if (method == InterestMethod.DIFFERENTIATED) plan.body else plan.amount
+    }
+
     /** The last payment: typed, or counted from the payment sum; null while it cannot be counted. */
     fun resolvedEnd(): LocalDate? =
         if (!paymentMode) endDate else (paymentTerm() as? PaymentTerm.Ok)?.end

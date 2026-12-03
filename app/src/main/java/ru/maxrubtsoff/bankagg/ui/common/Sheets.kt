@@ -127,6 +127,9 @@ private val DefaultIme = 280.dp
 
 /** The height of the room under a sheet's content, as plain numbers (B-58, B-110). */
 internal object ImeRoom {
+    /** The tallest gesture bar seen so far: a window may report 0 while the keyboard is up (B-134). */
+    fun barsPeak(seen: Int, bars: Int, navBar: Int): Int = maxOf(seen, bars, navBar)
+
     fun height(held: Int, now: Int, bars: Int, leaving: Boolean, released: Boolean): Int =
         maxOf(if (leaving || released) 0 else held, now, bars)
 }
@@ -172,7 +175,7 @@ private fun ImeReserve(navBarPx: Int) {
                 seen.commit()
             }
             val held = if (lastImePx > 0) lastImePx else fallback
-            seen.barsPeak = maxOf(seen.barsPeak, bars.getBottom(this), navBarPx)
+            seen.barsPeak = ImeRoom.barsPeak(seen.barsPeak, bars.getBottom(this), navBarPx)
             val height = ImeRoom.height(held, now, seen.barsPeak, seen.leaving, seen.released)
             val placeable = measurable.measure(constraints)
             layout(placeable.width, height) {}
