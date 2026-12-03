@@ -185,4 +185,21 @@ class DebtPaymentTermTest {
         val diff = draft(principal = 1_200_000, byPayment = false, end = LocalDate.of(2027, 9, 1), method = InterestMethod.DIFFERENTIATED, rateBp = 900)
         assertEquals(rub(100_000), diff.paymentFromEnd())
     }
+
+    @Test fun payment_from_end_uneven_division_keeps_term() {
+        // 11 000 000 over 104 months, no interest: does not divide evenly
+        val end = LocalDate.of(2026, 10, 1).plusMonths(103)
+        val none = draft(byPayment = false, end = end)
+        assertEquals(104, plan(none).size)
+        val back = none.copy(byPayment = true, payment = none.paymentFromEnd())
+        assertEquals(104, plan(back).size)
+        assertEquals(end, back.resolvedEnd())
+        for (m in listOf(InterestMethod.DIFFERENTIATED, InterestMethod.FLAT)) {
+            val d = draft(principal = 1_000_007, byPayment = false, end = LocalDate.of(2027, 7, 1), method = m, rateBp = 1000)
+            val n = plan(d).size
+            val again = d.copy(byPayment = true, payment = d.paymentFromEnd())
+            assertTrue(m.name, plan(again).size <= n)
+            assertTrue(m.name, !again.resolvedEnd()!!.isAfter(d.endDate!!))
+        }
+    }
 }

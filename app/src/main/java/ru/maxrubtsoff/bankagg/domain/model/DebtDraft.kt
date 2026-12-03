@@ -40,13 +40,11 @@ data class DebtDraft(
      */
     fun paymentFromEnd(): Money? {
         val rows = copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it) }.orEmpty()
-        val first = rows.firstOrNull() ?: return null
-        return when (method) {
-            InterestMethod.DIFFERENTIATED -> first.body
-            // The last row may carry the kopeks of rounding above the others: the payment is the largest row, so it fits the same term.
-            InterestMethod.ANNUITY -> Money.ofMinor(rows.maxOf { it.amount.minor })
-            else -> first.amount
-        }
+        if (rows.isEmpty()) return null
+        // The largest row (the last one carries the kopeks of rounding): the payment is never below the sum over n,
+        // so typed back it makes a term not longer than this one.
+        val body = method == InterestMethod.DIFFERENTIATED
+        return Money.ofMinor(rows.maxOf { if (body) it.body.minor else it.amount.minor })
     }
 
     /** The last payment: typed, or counted from the payment sum; null while it cannot be counted. */
