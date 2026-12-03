@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -98,22 +99,28 @@ private fun DrawScope.coins() {
     }
 }
 
-/** Долги: a rose and a brass coin, two arrows going round them — what goes out comes back. */
+/** Долги (U-84): a rose receipt with a folded corner, three lines and a brass seal. */
 private fun DrawScope.debts() {
-    val face = { c: Offset, r: Float, stops: List<Color> ->
-        Brush.linearGradient(stops, start = c - Offset(r, r), end = c + Offset(r, r))
+    rotate(-6f, pivot = Offset(46f, 34f)) {
+        rounded(Color(0xFF7E3F5E), 21f, 12f, 52f, 46f, 8f)
+        val sheet = Path().apply {
+            moveTo(24f, 8f); lineTo(58f, 8f); lineTo(70f, 20f); lineTo(70f, 50f); quadraticBezierTo(70f, 56f, 64f, 56f)
+            lineTo(24f, 56f); quadraticBezierTo(18f, 56f, 18f, 50f); lineTo(18f, 14f); quadraticBezierTo(18f, 8f, 24f, 8f); close()
+        }
+        drawPath(sheet, diagonal(listOf(Color(0xFFF7C4DA), Color(0xFFE58FB4), Color(0xFF9C4E72)), x = 18f, y = 8f, w = 52f, h = 48f))
+        val fold = Path().apply {
+            moveTo(58f, 8f); lineTo(58f, 17f); quadraticBezierTo(58f, 20f, 61f, 20f); lineTo(70f, 20f); close()
+        }
+        drawPath(fold, Color(0xFFFBE0EC).copy(alpha = 0.8f))
+        rounded(Color.White.copy(alpha = 0.2f), 22f, 11f, 32f, 8f, 4f)
+        val line = Color(0xFF6E2E4C).copy(alpha = 0.5f)
+        rounded(line, 25f, 23f, 26f, 3.5f, 1.75f)
+        rounded(line, 25f, 31f, 34f, 3.5f, 1.75f)
+        rounded(line, 25f, 39f, 18f, 3.5f, 1.75f)
+        drawCircle(diagonal(listOf(Color(0xFFF7DA98), Color(0xFFD7A74A), Color(0xFF7A5A20)), x = 48f, y = 36f, w = 20f, h = 20f), 10f, Offset(58f, 46f))
+        drawCircle(Color(0xFF5A4214).copy(alpha = 0.45f), 6.5f, Offset(58f, 46f), style = Stroke(1.4f))
+        drawOval(Color.White.copy(alpha = 0.35f), Offset(54.5f - 4f, 41.5f - 2f), Size(8f, 4f))
     }
-    drawCircle(face(Offset(30f, 42f), 17f, listOf(Color(0xFFF3B3CF), Color(0xFFB9628A))), 17f, Offset(30f, 42f))
-    drawCircle(Color(0xFF14120E).copy(alpha = 0.25f), 11.5f, Offset(30f, 42f), style = Stroke(1.1f))
-    drawCircle(face(Offset(62f, 32f), 17f, listOf(Color(0xFFF0C878), Color(0xFF9C7330))), 17f, Offset(62f, 32f))
-    drawCircle(Color(0xFF14120E).copy(alpha = 0.25f), 11.5f, Offset(62f, 32f), style = Stroke(1.1f))
-    val ink = Color(0xFFEEF3F0).copy(alpha = 0.7f)
-    drawArc(ink, startAngle = 200f, sweepAngle = 110f, useCenter = false, topLeft = Offset(26f, 6f), size = Size(34f, 24f), style = Stroke(1.4f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-    drawLine(ink, Offset(56f, 8f), Offset(60f, 13f), 1.4f)
-    drawLine(ink, Offset(56f, 8f), Offset(52f, 13f), 1.4f)
-    drawArc(ink, startAngle = 20f, sweepAngle = 110f, useCenter = false, topLeft = Offset(32f, 40f), size = Size(34f, 24f), style = Stroke(1.4f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-    drawLine(ink, Offset(36f, 62f), Offset(32f, 57f), 1.4f)
-    drawLine(ink, Offset(36f, 62f), Offset(41f, 62.5f), 1.4f)
 }
 
 /** Наличные: a rounded stack of notes with a flat brass band. */
