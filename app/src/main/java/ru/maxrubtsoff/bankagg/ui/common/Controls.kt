@@ -149,7 +149,7 @@ fun ValueChip(label: String, value: String, modifier: Modifier = Modifier, dashe
     }
 }
 
-private fun Modifier.dashedBorder(shape: RoundedCornerShape): Modifier = this.drawWithCache {
+internal fun Modifier.dashedBorder(shape: RoundedCornerShape): Modifier = this.drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
     val stroke = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
     onDrawBehind { drawOutline(outline, Slitok.Faint, style = stroke) }
@@ -192,6 +192,8 @@ fun StatusLine(text: String, color: Color, modifier: Modifier = Modifier) {
  * A form field that picks one value from a list (F-31): a panel row with the
  * value (or [placeholder]) and an arrow. A tap opens the list in a sheet.
  * [leading] is the picked value's logo; none — a dashed circle.
+ * [derived] — the value is counted from another field (F-65): a dashed frame, no plate, a quiet colour;
+ * a tap still picks it by hand and it stops being derived.
  */
 @Composable
 fun SelectRow(
@@ -199,9 +201,11 @@ fun SelectRow(
     placeholder: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = null
+    leading: (@Composable () -> Unit)? = null,
+    derived: Boolean = false
 ) {
-    Panel(modifier.fillMaxWidth()) {
+    val shape = RoundedCornerShape(18.dp)
+    val body: @Composable ColumnScope.() -> Unit = {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -216,7 +220,7 @@ fun SelectRow(
             Text(
                 value ?: placeholder,
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (value != null) Slitok.Fg else Slitok.Muted,
+                color = if (value != null && !derived) Slitok.Fg else Slitok.Muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -224,6 +228,8 @@ fun SelectRow(
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Slitok.Faint, modifier = Modifier.size(20.dp))
         }
     }
+    if (derived) Column(modifier.fillMaxWidth().clip(shape).dashedBorder(shape), content = body)
+    else Panel(modifier.fillMaxWidth(), content = body)
 }
 
 private fun Modifier.dashedCircle(): Modifier = this.drawWithCache {

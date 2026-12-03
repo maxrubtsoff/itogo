@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.maxrubtsoff.bankagg.domain.model.DebtDraft
+import ru.maxrubtsoff.bankagg.domain.model.DebtDraftError
 import ru.maxrubtsoff.bankagg.domain.model.DebtMath
 import ru.maxrubtsoff.bankagg.domain.model.DebtSide
 import ru.maxrubtsoff.bankagg.domain.model.DebtText
@@ -54,6 +55,7 @@ import ru.maxrubtsoff.bankagg.ui.common.Panel
 import ru.maxrubtsoff.bankagg.ui.common.ScreenHeader
 import ru.maxrubtsoff.bankagg.ui.common.SelectRow
 import ru.maxrubtsoff.bankagg.ui.common.SlitokChip
+import ru.maxrubtsoff.bankagg.ui.common.SlitokTag
 import ru.maxrubtsoff.bankagg.ui.common.SlitokDatePicker
 import ru.maxrubtsoff.bankagg.ui.common.SlitokField
 import ru.maxrubtsoff.bankagg.ui.common.SlitokSwitch
@@ -101,6 +103,9 @@ private fun methodsFor(period: RepayPeriod, hasEnd: Boolean): List<InterestMetho
 
 private enum class Picking { NONE, START, FIRST, END }
 
+/** What the form took last as the term (F-65): the payment sum or the last date; the other one is counted. */
+private enum class Lead { PAY, DATE }
+
 /**
  * The form of a debt, new or changed (F-64). What is typed makes the schedule at once: the preview
  * under the form is `DebtMath.schedule` of the draft. The payments already marked stay when a debt is changed.
@@ -119,6 +124,9 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
     var first by remember { mutableStateOf<LocalDate?>(null) }
     var end by remember { mutableStateOf<LocalDate?>(defaultEnd(RepayPeriod.MONTH, today)) }
     var endTouched by remember { mutableStateOf(false) }
+    var lead by remember { mutableStateOf(Lead.DATE) }
+    var payment by remember { mutableStateOf("") }
+    var tried by remember { mutableStateOf(false) }
     var interest by remember { mutableStateOf(false) }
     var method by remember { mutableStateOf(InterestMethod.ANNUITY) }
     var rate by remember { mutableStateOf("") }
@@ -132,6 +140,8 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
         val d = id?.let { vm.load(it) } ?: return@LaunchedEffect
         side = d.side; title = d.title; counterparty = d.counterparty; amount = moneyInput(d.principal)
         start = d.startDate; period = d.period; first = d.firstPaymentDate; end = d.endDate; endTouched = true
+        lead = if (d.installment != null) Lead.PAY else Lead.DATE
+        payment = d.installment?.let { moneyInput(it) }.orEmpty()
         interest = d.terms.method != InterestMethod.NONE
         method = d.terms.method.takeIf { it != InterestMethod.NONE } ?: InterestMethod.ANNUITY
         rate = if (d.terms.rateBp > 0) rateInput(d.terms.rateBp) else ""
@@ -139,14 +149,23 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
         loaded = true
     }
 
-    val methods = methodsFor(period, end != null)
+    val methods = methodsFor(period, end != null || lead == Lead.PAY)
     val activeMethod = if (!interest) InterestMethod.NONE else if (method in methods) method else methods.first()
     val draft = DebtDraft(
         side = side, title = title, counterparty = counterparty, principal = parseRubles(amount), startDate = start,
         endDate = end, period = period, method = activeMethod, rateBp = RateText.parseBp(rate),
-        totalToReturn = parseRubles(total), firstPaymentDate = first.takeIf { period != RepayPeriod.ONCE && period != RepayPeriod.FREE }
+        totalToReturn = parseRubles(total), firstPaymentDate = first.takeIf { period != RepayPeriod.ONCE && period != RepayPeriod.FREE },
+        byPayment = lead == Lead.PAY, payment = parseRubles(payment)
     )
-    val valid = draft.errors().isEmpty() && loaded
+    val errors = draft.errors()
+    // A payment that cannot make a schedule is said only after a save was tried; before that the preview says it.
+    val valid = errors.isEmpty() && loaded
+    val canTry = loaded && errors.all { it == DebtDraftError.PAYMENT_TOO_SMALL || it == DebtDraftError.TOO_MANY_PAYMENTS }
+    // The payment counted from the last date: the first row of the schedule that date makes.
+    val derivedPayment = if (lead == Lead.DATE) remember(draft) {
+        draft.copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it).firstOrNull()?.amount }?.let { moneyInput(it) }.orEmpty()
+    } else ""
+    val resolvedEnd = draft.resolvedEnd()
     val plan = remember(draft) { vm.preview(draft) }
     val pastRows = if (id == null) plan.filter { !it.date.isAfter(today) } else emptyList()
 
@@ -187,14 +206,26 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
                             if (end != null) SlitokChip("Без срока", selected = false, onClick = { end = null; endTouched = false })
                         }
                     }
-                    else -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Labeled("Первый платёж") {
-                                SelectRow((first ?: DebtMath.defaultFirst(start, period)).let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.FIRST })
+                    else -> {
+                        // Both are fields: the one touched last sets the term, the other is counted and drawn dashed (F-65).
+                        AmountField(
+                            if (lead == Lead.PAY) payment else derivedPayment, { payment = it.take(14); lead = Lead.PAY; tried = false },
+                            Modifier.fillMaxWidth(), unit = "₽",
+                            label = if (activeMethod == InterestMethod.DIFFERENTIATED) "Тело платежа" else "Платёж", placeholder = "0",
+                            derived = lead == Lead.DATE, error = if (tried && lead == Lead.PAY) DebtText.paymentError(draft) else null
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Labeled("Первый платёж") {
+                                    SelectRow((first ?: DebtMath.defaultFirst(start, period)).let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.FIRST })
+                                }
                             }
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Labeled("Последний") { SelectRow(end?.let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.END }) }
+                            Column(Modifier.weight(1f)) {
+                                Labeled("Последний платёж") {
+                                    if (lead == Lead.PAY) SelectRow(resolvedEnd?.let { DebtText.date(it, today) } ?: "—", "—", onClick = { picking = Picking.END }, derived = true)
+                                    else SelectRow(end?.let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.END })
+                                }
+                            }
                         }
                     }
                 }
@@ -226,9 +257,9 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
                 Spacer(Modifier.height(0.dp))
             }
             BrassButton(
-                onClick = { vm.save(draft, id, pastPaid) { onBack() } },
+                onClick = { if (valid) vm.save(draft, id, pastPaid) { onBack() } else tried = true },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                enabled = valid
+                enabled = canTry
             ) { Text("Сохранить") }
         }
     }
@@ -236,7 +267,7 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
     when (picking) {
         Picking.START -> SlitokDatePicker(start, onPick = { start = it; if (!endTouched) end = defaultEnd(period, it) }, onDismiss = { picking = Picking.NONE })
         Picking.FIRST -> SlitokDatePicker(first ?: start, onPick = { first = it }, onDismiss = { picking = Picking.NONE })
-        Picking.END -> SlitokDatePicker(end ?: start, onPick = { end = it; endTouched = true }, onDismiss = { picking = Picking.NONE })
+        Picking.END -> SlitokDatePicker(resolvedEnd ?: end ?: start, onPick = { end = it; endTouched = true; lead = Lead.DATE; tried = false }, onDismiss = { picking = Picking.NONE })
         Picking.NONE -> Unit
     }
 }
@@ -252,7 +283,8 @@ private fun Labeled(label: String, content: @Composable () -> Unit) {
 /** «График»: the headline, what it adds up to, the first three payments and a fold for the rest. */
 @Composable
 private fun Preview(draft: DebtDraft, plan: List<ru.maxrubtsoff.bankagg.domain.model.PlannedPayment>, today: LocalDate, hide: Boolean, open: Boolean, onToggle: () -> Unit) {
-    val (head, sub) = DebtText.preview(draft, plan, today)
+    val issue = DebtText.paymentIssue(draft)
+    val (head, sub) = issue ?: DebtText.preview(draft, plan, today)
     Panel(Modifier.fillMaxWidth(), radius = 20.dp) {
         Column(
             Modifier.fillMaxWidth()
@@ -260,7 +292,7 @@ private fun Preview(draft: DebtDraft, plan: List<ru.maxrubtsoff.bankagg.domain.m
                 .padding(16.dp)
         ) {
             Text("ГРАФИК", style = MaterialTheme.typography.labelSmall, color = Slitok.Muted)
-            if (draft.principal == null || plan.isEmpty() && draft.period != RepayPeriod.FREE) {
+            if (issue == null && (draft.principal == null || plan.isEmpty() && draft.period != RepayPeriod.FREE)) {
                 Text("Заполните сумму и даты", style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, modifier = Modifier.padding(top = 8.dp))
                 return@Column
             }
@@ -282,6 +314,20 @@ private fun Preview(draft: DebtDraft, plan: List<ru.maxrubtsoff.bankagg.domain.m
                 if (plan.size > 3) Row(Modifier.fillMaxWidth().height(40.dp).clickable(onClick = onToggle), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (open) "Скрыть" else "Ещё ${RuPlural.payments(plan.size - 3)}", style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.ExpandMore, contentDescription = null, tint = Slitok.Muted, modifier = Modifier.size(18.dp))
+                }
+                if (plan.size > 3 && !open) {
+                    HorizontalDivider(color = Slitok.Line)
+                    val last = plan.last()
+                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(DebtText.date(last.date, today), style = MaterialTheme.typography.bodyMedium)
+                                SlitokTag("последний")
+                            }
+                            DebtText.previewSplit(last, hide)?.let { MoneyText(it, style = MaterialTheme.typography.bodySmall, color = Slitok.Muted) }
+                        }
+                        MoneyText(last.amount.format(), style = Amounts.Small)
+                    }
                 }
             }
         }

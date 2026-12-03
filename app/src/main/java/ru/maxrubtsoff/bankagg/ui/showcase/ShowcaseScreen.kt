@@ -243,6 +243,8 @@ fun ShowcaseScreen(onBack: () -> Unit) {
             var sum by remember { mutableStateOf(TextFieldValue("1000000")) }
             AmountField(sum, { sum = it }, "₽", label = "Сумма")
             SelectRow(null, "Выберите банк", onClick = {})
+            AmountField("105 770", {}, unit = "₽", label = "Платёж — посчитан", derived = true)
+            SelectRow("1 мая 2035", "", onClick = {}, derived = true)
 
             Caption("Выбор")
             var on by remember { mutableStateOf(true) }

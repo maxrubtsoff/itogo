@@ -20,6 +20,9 @@ object DebtMath {
     /** Up to this many payments the plan is a line, above — a grid. */
     const val LINE_MAX = 24
 
+    /** The most payments a payment sum may make (F-65). */
+    const val MAX_PAYMENTS = 5000
+
     private const val SAFETY_ROWS = 40_000
     private val MC = MathContext.DECIMAL128
 
@@ -54,6 +57,61 @@ object DebtMath {
         return out
     }
 
+    /** The date of the n-th payment (from 1), counted from one anchor as in [dates]. */
+    private fun nthDate(start: LocalDate, first: LocalDate?, period: RepayPeriod, n: Int): LocalDate =
+        step(first ?: start, period, (n - 1) + if (first == null) 1L else 0L)
+
+    private fun ceilDiv(a: Long, b: Long): Long = (a + b - 1) / b
+
+    /**
+     * The term for a given payment (F-65). NONE: the payment is the body; DIFFERENTIATED: the body (the interest comes on
+     * top); ANNUITY: the whole payment, the balance is run through; FLAT: the whole row, the interest depends on the last
+     * date so n is searched; FIXED_TOTAL: the whole row of the agreed total. The last payment is the rest.
+     */
+    fun termByPayment(
+        principal: Money, start: LocalDate, first: LocalDate?, period: RepayPeriod, terms: DebtTerms, payment: Money
+    ): PaymentTerm {
+        val s = principal.minor
+        val pay = payment.minor
+        if (s <= 0L || pay <= 0L) return PaymentTerm.TooSmall
+        fun ok(n: Int) = PaymentTerm.Ok(n, nthDate(start, first, period, n))
+        fun byCount(total: Long): PaymentTerm {
+            val n = ceilDiv(total, pay)
+            return if (n > MAX_PAYMENTS) PaymentTerm.TooMany else ok(n.toInt())
+        }
+        val rate = terms.rateBp
+        return when (terms.method) {
+            InterestMethod.NONE, InterestMethod.DIFFERENTIATED -> byCount(s)
+            InterestMethod.FIXED_TOTAL -> byCount(max(s, terms.totalToReturn?.minor ?: s))
+            InterestMethod.ANNUITY -> {
+                if (rate == 0) return byCount(s)
+                val i = BigDecimal(rate).divide(BigDecimal(10_000L * period.periodsPerYear), MC)
+                var balance = s
+                for (k in 1..MAX_PAYMENTS) {
+                    val interest = roundMinor(BigDecimal(balance).multiply(i))
+                    if (k == 1 && pay <= interest) return PaymentTerm.TooSmall
+                    if (balance + interest <= pay) return ok(k)
+                    balance = balance + interest - pay
+                }
+                PaymentTerm.TooMany
+            }
+            InterestMethod.FLAT -> {
+                var n = max(1L, ceilDiv(s, pay)).toInt()
+                while (n <= MAX_PAYMENTS) {
+                    val days = max(0L, ChronoUnit.DAYS.between(start, nthDate(start, first, period, n)))
+                    if (n.toLong() * pay >= s + interestOf(s, rate, days)) return ok(n)
+                    n++
+                }
+                PaymentTerm.TooSmall
+            }
+        }
+    }
+
+    /** The interest of the first period on the whole sum (F-65): what a payment has to exceed. */
+    fun periodInterest(principal: Money, rateBp: Int, period: RepayPeriod): Money =
+        Money.ofMinor(BigDecimal(principal.minor).multiply(BigDecimal(rateBp))
+            .divide(BigDecimal(10_000L * period.periodsPerYear), 0, RoundingMode.HALF_UP).toLong())
+
     private fun share(total: Long, n: Int, i: Int): Long {
         val each = total / n
         return if (i == n - 1) total - each * (n - 1) else each
@@ -73,7 +131,9 @@ object DebtMath {
         val t = debt.terms
         val rate = t.rateBp
         val termDays = max(0L, ChronoUnit.DAYS.between(debt.startDate, dates.last()))
-        val bodies = LongArray(n) { share(p, n, it) }
+        // F-65: a payment sum makes every row that sum and the last one the rest.
+        val pay = debt.installment?.minor?.takeIf { it > 0L && debt.period != RepayPeriod.ONCE && debt.period != RepayPeriod.FREE }
+        val bodies = LongArray(n) { if (pay == null) share(p, n, it) else if (it == n - 1) max(0L, p - pay * (n - 1)) else pay }
         val interests = LongArray(n)
         when (t.method) {
             InterestMethod.NONE -> Unit
@@ -81,6 +141,11 @@ object DebtMath {
                 val total = if (t.method == InterestMethod.FLAT) interestOf(p, rate, termDays)
                 else max(0L, (t.totalToReturn?.minor ?: p) - p)
                 for (i in 0 until n) interests[i] = share(total, n, i)
+                if (pay != null) {
+                    var left = p
+                    for (i in 0 until n - 1) { bodies[i] = (pay - interests[i]).coerceIn(0L, left); left -= bodies[i] }
+                    bodies[n - 1] = left
+                }
             }
             InterestMethod.DIFFERENTIATED -> {
                 var balance = p
@@ -97,7 +162,7 @@ object DebtMath {
                 val growth = BigDecimal.ONE.add(i).pow(n, MC)
                 val payment = if (i.signum() == 0) BigDecimal(p).divide(BigDecimal(n), MC)
                 else BigDecimal(p).multiply(i).divide(BigDecimal.ONE.subtract(BigDecimal.ONE.divide(growth, MC)), MC)
-                val a = roundMinor(payment)
+                val a = pay ?: roundMinor(payment)
                 var balance = p
                 for (k in 0 until n) {
                     val interest = roundMinor(BigDecimal(balance).multiply(i))

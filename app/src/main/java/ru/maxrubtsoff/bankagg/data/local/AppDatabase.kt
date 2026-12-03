@@ -19,7 +19,7 @@ import java.io.File
         DepositTopUpEntity::class, CapitalSnapshotEntity::class,
         DebtEntity::class, DebtPaymentEntity::class
     ],
-    version = 21,
+    version = 22,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -37,6 +37,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun debtPaymentDao(): DebtPaymentDao
 
     companion object {
+
+        /** F-65: the sum of a debt's payment (null — the term is given by the end date). */
+        private val MIGRATION_21_22 = object : Migration(21, 22) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE debts ADD COLUMN paymentMinor INTEGER")
+            }
+        }
 
         /** F-64: debts and their payments; the history of the capital gets a column for them. */
         private val MIGRATION_20_21 = object : Migration(20, 21) {
@@ -185,7 +192,7 @@ abstract class AppDatabase : RoomDatabase() {
                 // From v10 real data lives here (see the migrations above): a missing migration, or a
                 // downgrade, must not wipe it. It fails to open instead, and [open] answers CORRUPT,
                 // which leaves the file alone. Only the development schemas 1..8 are still rebuilt.
-                .addMigrations(MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
+                .addMigrations(MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22)
                 .fallbackToDestructiveMigrationFrom(1, 2, 3, 4, 5, 6, 7, 8)
                 .build()
             // Opened now, not at the first query: a file that does not open must be known here.

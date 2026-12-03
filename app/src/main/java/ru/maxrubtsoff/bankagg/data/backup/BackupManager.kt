@@ -408,7 +408,7 @@ class BackupManager(
                     put("firstEpochDay", d.firstEpochDay ?: JSONObject.NULL); put("endEpochDay", d.endEpochDay ?: JSONObject.NULL)
                     put("period", d.period); put("method", d.method); put("rateBp", d.rateBp)
                     put("totalMinor", d.totalMinor ?: JSONObject.NULL); put("closedEpochDay", d.closedEpochDay ?: JSONObject.NULL)
-                    put("createdAt", d.createdAt)
+                    put("createdAt", d.createdAt); put("paymentMinor", d.paymentMinor ?: JSONObject.NULL)
                 })
             }
         })
@@ -710,7 +710,9 @@ class BackupManager(
                     rateBp = o.getInt("rateBp"),
                     totalMinor = if (o.isNull("totalMinor") || !o.has("totalMinor")) null else o.getLong("totalMinor"),
                     closedEpochDay = if (o.isNull("closedEpochDay") || !o.has("closedEpochDay")) null else o.getLong("closedEpochDay"),
-                    createdAt = o.getLong("createdAt")
+                    createdAt = o.getLong("createdAt"),
+                    // F-65: older copies have no payment sum.
+                    paymentMinor = if (o.isNull("paymentMinor") || !o.has("paymentMinor")) null else o.getLong("paymentMinor")
                 )
             },
             debtPayments = root.objects("debtPayments").map { o ->

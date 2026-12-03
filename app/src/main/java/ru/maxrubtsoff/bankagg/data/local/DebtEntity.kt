@@ -24,7 +24,9 @@ data class DebtEntity(
     val rateBp: Int,
     val totalMinor: Long?,
     val closedEpochDay: Long?,
-    val createdAt: Long
+    val createdAt: Long,
+    /** F-65: the sum of one payment; null — the term is given by the end date. */
+    val paymentMinor: Long? = null
 )
 
 @Dao

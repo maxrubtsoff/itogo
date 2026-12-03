@@ -225,6 +225,38 @@ object DebtText {
         return head to parts.joinToString(" · ")
     }
 
+    private fun perWhat(p: RepayPeriod) = when (p) {
+        RepayPeriod.DAY -> "день"; RepayPeriod.WEEK -> "неделю"; RepayPeriod.YEAR -> "год"; else -> "месяц"
+    }
+
+    private fun perFirst(p: RepayPeriod) = when (p) {
+        RepayPeriod.DAY -> "первый день"; RepayPeriod.WEEK -> "первую неделю"; RepayPeriod.YEAR -> "первый год"; else -> "первый месяц"
+    }
+
+    private fun interestOfPeriod(draft: DebtDraft): String =
+        DebtMath.periodInterest(draft.principal ?: Money.ZERO, draft.rateBp ?: 0, draft.period).format()
+
+    /** The text under the payment field, once a save was tried: «Меньше процентов за месяц — 82 500 ₽» (F-65). */
+    fun paymentError(draft: DebtDraft): String? {
+        val errors = draft.errors()
+        return when {
+            DebtDraftError.PAYMENT_TOO_SMALL in errors -> "Меньше процентов за ${perWhat(draft.period)} — ${interestOfPeriod(draft)}"
+            DebtDraftError.TOO_MANY_PAYMENTS in errors -> "Слишком много платежей — увеличьте платёж"
+            else -> null
+        }
+    }
+
+    /** What the preview says while the payment cannot make a schedule (F-65), or null when it can. */
+    fun paymentIssue(draft: DebtDraft): Pair<String, String>? {
+        val errors = draft.errors()
+        return when {
+            DebtDraftError.PAYMENT_TOO_SMALL in errors ->
+                "Долг не уменьшается" to "Платёж ${draft.payment?.format().orEmpty()} меньше процентов за ${perFirst(draft.period)} — ${interestOfPeriod(draft)}"
+            DebtDraftError.TOO_MANY_PAYMENTS in errors -> "Слишком много платежей" to "Больше ${DebtMath.MAX_PAYMENTS} — увеличьте платёж"
+            else -> null
+        }
+    }
+
     /** One row of the preview: the date and, with interest, «долг · проценты». */
     fun previewSplit(row: PlannedPayment, hide: Boolean = false): String? =
         if (row.interest.minor > 0L) "долг ${p(row.body, hide)} · проценты ${p(row.interest, hide)}" else null

@@ -40,8 +40,19 @@ data class Debt(
     val terms: DebtTerms,
     val closedAt: LocalDate?,
     val createdAt: Long,
-    val payments: List<DebtPayment> = emptyList()
+    val payments: List<DebtPayment> = emptyList(),
+    /** The sum of one payment as the condition (F-65); null — the term is given by [endDate]. [endDate] is counted from it. */
+    val installment: Money? = null
 )
+
+/** The term counted from a payment sum (F-65): how many payments and when the last one falls, or why it cannot be counted. */
+sealed interface PaymentTerm {
+    data class Ok(val count: Int, val end: LocalDate) : PaymentTerm
+    /** The payment does not cover the interest of a period: the debt does not shrink. */
+    data object TooSmall : PaymentTerm
+    /** More than [DebtMath.MAX_PAYMENTS] payments. */
+    data object TooMany : PaymentTerm
+}
 
 /** One row of the plan: [amount] = [body] + [interest]. */
 data class PlannedPayment(val index: Int, val date: LocalDate, val amount: Money, val body: Money, val interest: Money)

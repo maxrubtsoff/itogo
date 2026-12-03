@@ -138,7 +138,8 @@ fun SlitokField(
  * A sum or a percent (U-40/A2): the figure in Unbounded, its unit after it in
  * a quiet colour. Digits, one comma; groups of three as you type.
  * [compact] — the small percent box of a cashback row; [hint] — highlighted
- * because the screen asks to fill it (never red).
+ * because the screen asks to fill it (never red); [derived] — counted from another field (F-65):
+ * a dashed frame, no plate, a quiet colour; typing in it makes it the typed one.
  */
 @Composable
 fun AmountField(
@@ -155,7 +156,8 @@ fun AmountField(
     imeAction: ImeAction = ImeAction.Done,
     onDone: (() -> Unit)? = null,
     placeholder: String? = null,
-    allowFraction: Boolean = true
+    allowFraction: Boolean = true,
+    derived: Boolean = false
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -168,8 +170,11 @@ fun AmountField(
                 .then(if (compact) Modifier.width(COMPACT_WIDTH) else Modifier.fillMaxWidth())
                 .heightIn(min = if (compact) 40.dp else 56.dp)
                 .clip(if (compact) RoundedCornerShape(12.dp) else FieldShape)
-                .background(Slitok.Inset)
-                .border(1.dp, fieldBorder(focused, error != null, hint), if (compact) RoundedCornerShape(12.dp) else FieldShape)
+                .then(if (derived && error == null) Modifier else Modifier.background(Slitok.Inset))
+                .then(
+                    if (derived && error == null) Modifier.dashedBorder(if (compact) RoundedCornerShape(12.dp) else FieldShape)
+                    else Modifier.border(1.dp, fieldBorder(focused, error != null, hint), if (compact) RoundedCornerShape(12.dp) else FieldShape)
+                )
                 .padding(horizontal = if (compact) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -185,7 +190,7 @@ fun AmountField(
                     onChange(if (clean == v.text) v else TextFieldValue(clean, TextRange(clean.length)))
                 },
                 singleLine = true,
-                textStyle = style.copy(color = Slitok.Fg, textAlign = if (compact) TextAlign.End else TextAlign.Start),
+                textStyle = style.copy(color = if (derived) Slitok.Muted else Slitok.Fg, textAlign = if (compact) TextAlign.End else TextAlign.Start),
                 cursorBrush = SolidColor(Slitok.Brass2),
                 visualTransformation = AmountGrouping,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
@@ -211,7 +216,9 @@ fun AmountField(
     unit: String = "",
     label: String? = null,
     placeholder: String? = null,
-    allowFraction: Boolean = true
+    allowFraction: Boolean = true,
+    derived: Boolean = false,
+    error: String? = null
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     if (tfv.text != value) tfv = TextFieldValue(value, TextRange(value.length))
@@ -222,6 +229,8 @@ fun AmountField(
         modifier = modifier,
         label = label,
         placeholder = placeholder,
-        allowFraction = allowFraction
+        allowFraction = allowFraction,
+        derived = derived,
+        error = error
     )
 }

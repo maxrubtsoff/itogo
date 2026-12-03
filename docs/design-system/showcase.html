@@ -730,6 +730,11 @@ footer { color: var(--faint); font-size: 12px; line-height: 18px; border-top: 1p
         <div><label class="flabel" for="f6">Ставка</label><div class="field amount"><input id="f6" value="11,45" inputmode="decimal"><span class="sfx">%</span></div></div>
         <div><label class="flabel" for="f7">Дата открытия</label><div class="field"><svg class="i lead"><use href="#i-cal"/></svg><input id="f7" value="12 сентября 2026" readonly></div></div>
       </div>
+      <div class="stage">
+        <div><label class="flabel">Платёж — посчитан <span class="st new">новое</span></label><div class="field amount" style="background:transparent;border:1px dashed var(--faint);color:var(--muted)"><input value="105 770" readonly style="color:var(--muted)"><span class="sfx">₽</span></div></div>
+        <button class="panel selrow" style="background:transparent;border:1px dashed var(--faint)"><span class="t" style="color:var(--muted)">1 мая 2035</span><svg class="i" style="color:var(--faint);width:18px;height:18px"><use href="#i-chev"/></svg></button>
+      </div>
+      <p class="note"><span class="code">derived</span> у AmountField и SelectRow: значение посчитано из соседнего поля — пунктир, без плашки, тихий цвет. Ввод или касание делает его заданным.</p>
       <p class="note">Сумма — Unbounded, единица справа тихим цветом. Дата открывает <b>SlitokDatePicker</b> в шторке <span class="st new">новое</span> вместо стандартного окна Android (A4).</p>
     </div>
     <div class="card">
