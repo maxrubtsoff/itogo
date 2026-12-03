@@ -124,7 +124,7 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
     var first by remember { mutableStateOf<LocalDate?>(null) }
     var end by remember { mutableStateOf<LocalDate?>(defaultEnd(RepayPeriod.MONTH, today)) }
     var endTouched by remember { mutableStateOf(false) }
-    var lead by remember { mutableStateOf(Lead.DATE) }
+    var lead by remember { mutableStateOf(Lead.PAY) }
     var payment by remember { mutableStateOf("") }
     var tried by remember { mutableStateOf(false) }
     var interest by remember { mutableStateOf(false) }
