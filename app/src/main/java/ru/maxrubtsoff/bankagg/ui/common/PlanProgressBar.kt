@@ -28,13 +28,18 @@ fun PlanProgressBar(fact: Float, plan: Float, color: Color, modifier: Modifier =
     val shape = RoundedCornerShape(h / 2)
     BoxWithConstraints(modifier.fillMaxWidth().height(h)) {
         Box(Modifier.fillMaxWidth().fillMaxHeight().background(Slitok.Inset, shape))
-        if (fact > 0f) Box(Modifier.fillMaxHeight().width(maxWidth * fact.coerceIn(0f, 1f)).background(color, shape))
+        // A fill narrower than the bar is tall turns into a dot: keep at least [h] wide.
+        val factW = if (fact > 0f) maxOf(h, maxWidth * fact.coerceIn(0f, 1f)) else 0.dp
+        if (fact > 0f) Box(Modifier.fillMaxHeight().width(factW).background(color, shape))
         if (plan > 0f) {
             val tickH = if (thick) 14.dp else 10.dp
+            val planX = maxWidth * plan.coerceIn(0f, 1f)
+            // Fact on the plan (or within a few dp): the tick stands at the end of the fill, not beside it.
+            val tickX = if (fact > 0f && (planX - factW).value.let { it < 4f && it > -4f }) factW else planX
             Box(
                 Modifier
                     .align(Alignment.TopStart)
-                    .offset(x = maxWidth * plan.coerceIn(0f, 1f) - 1.dp, y = if (thick) (-4).dp else (-3).dp)
+                    .offset(x = tickX - 1.dp, y = if (thick) (-4).dp else (-3).dp)
                     .width(2.dp).height(tickH)
                     .background(Slitok.Brass2, RoundedCornerShape(1.dp))
             )
