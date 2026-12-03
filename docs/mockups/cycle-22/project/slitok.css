@@ -1,0 +1,64 @@
+/* «Слиток» — токены для макетов цикла 22 (из ui/theme/Color.kt, Type.kt). */
+:root{
+  --bg:#0A0F0E; --panelTop:#18211F; --panelBottom:#111917; --inset:#0C1211;
+  --fg:#EEF3F0; --muted:#8EA39B; --faint:#56655F; --line:rgba(255,255,255,.08);
+  --brass:#D7A74A; --brass2:#F0C878; --onBrass:#1A130A; --mint:#59E2A6; --coral:#FF8468;
+  --violet:#9A86F5; --sky:#6CC4E8; --sand:#CBB89A;
+  --brassTint:rgba(215,167,74,.12); --brassPill:rgba(215,167,74,.15); --brassLine:rgba(215,167,74,.33); --brassEdge:rgba(215,167,74,.55);
+  --rose:#E58FB4; --roseTint:rgba(229,143,180,.12);
+}
+*{box-sizing:border-box}
+.scr{width:390px;background:var(--bg);color:var(--fg);font-family:'Golos Text',sans-serif;position:relative;overflow:hidden;padding-top:24px}
+.U{font-family:'Unbounded',sans-serif;font-feature-settings:"tnum"}
+.hdr{height:64px;display:flex;align-items:center;gap:8px;padding:0 16px}
+.h-tab{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:600;margin:0;flex:1}
+.h-deep{font-family:'Unbounded',sans-serif;font-size:18px;font-weight:600;margin:0;line-height:1.25}
+.icbtn{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;padding:0}
+.tabs{margin:4px 16px 0;background:var(--inset);border-radius:12px;padding:4px;display:flex;border:1px solid var(--line)}
+.tab{flex:1;text-align:center;font-size:14px;font-weight:500;padding:9px 0;border-radius:9px;color:var(--muted)}
+.tab.on{background:var(--brassPill);color:var(--brass2)}
+.actions{height:44px;display:flex;align-items:center;gap:8px;margin:12px 16px 0}
+.act-lead{flex:1;font-size:16px;font-weight:500}
+.plus{width:44px;height:44px;border-radius:14px;border:0;background:var(--brass);color:var(--onBrass);display:flex;align-items:center;justify-content:center}
+.sortbtn{height:36px;border-radius:12px;border:1px solid var(--line);background:var(--inset);color:var(--muted);font:500 13px 'Golos Text';display:flex;align-items:center;gap:6px;padding:0 10px}
+.panel{background:linear-gradient(var(--panelTop),var(--panelBottom));border-radius:20px;border:1px solid var(--line)}
+.mx{margin-left:16px;margin-right:16px}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .mint{color:var(--mint)} .coral{color:var(--coral)} .brass2{color:var(--brass2)}
+.s12{font-size:12px} .s13{font-size:13px} .s14{font-size:14px} .s16{font-size:16px}
+.cap{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.a-large{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:600}
+.a-row{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:500}
+.a-small{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:500}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column}
+.av{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font:600 14px 'Golos Text';color:#14120E;flex:none}
+.bar{height:4px;border-radius:2px;background:var(--inset);position:relative;overflow:visible}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.tick{position:absolute;top:-3px;width:2px;height:10px;border-radius:1px;background:var(--brass2)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:8px;font:600 11px 'Golos Text'}
+.tag.brass{background:var(--brassPill);color:var(--brass2)}
+.tag.quiet{background:rgba(255,255,255,.06);color:var(--muted)}
+.chev{color:var(--faint);flex:none}
+.btn-brass{height:52px;border-radius:16px;border:0;background:var(--brass);color:var(--onBrass);font:600 15px 'Golos Text';width:100%}
+.btn-brass.sm{height:40px;width:auto;padding:0 18px;border-radius:14px}
+.chip{height:36px;border-radius:12px;border:1px solid var(--line);background:var(--inset);color:var(--fg);font:500 14px 'Golos Text';padding:0 12px}
+.chip.on{background:var(--brassPill);border-color:var(--brassEdge);color:var(--brass2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.flabel{font-size:12px;color:var(--muted);margin:0 0 6px 4px;display:block}
+.field{height:56px;border-radius:16px;background:var(--inset);border:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:8px;color:var(--fg);font:400 16px 'Golos Text';width:100%}
+.field .unit{color:var(--muted);font-family:'Unbounded',sans-serif;font-size:16px}
+/* F-65: посчитанное значение — пунктир и тихий цвет; ошибка после попытки — коралл */
+.field.derived{background:transparent;border:1px dashed var(--faint);color:var(--muted)}
+.field.err{border-color:var(--coral)}
+.select{justify-content:space-between}
+.sw{width:48px;height:28px;border-radius:14px;background:var(--inset);border:1px solid var(--line);position:relative;flex:none}
+.sw>i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:var(--faint)}
+.sw.on{background:var(--brass);border-color:var(--brass)}
+.sw.on>i{left:23px;background:var(--onBrass)}
+.navbar{position:absolute;left:16px;right:16px;bottom:16px;height:64px;border-radius:28px;background:linear-gradient(var(--panelTop),var(--panelBottom));border:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.nav{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 12px;border-radius:18px}
+.nav.on{background:var(--brassPill);color:var(--brass2)}
+.listrow{display:flex;gap:12px;align-items:center;padding:12px 0;min-height:64px}
+.sep{height:1px;background:var(--line)}
+.glow-rose{background:radial-gradient(120% 90% at 0% 0%,var(--roseTint),transparent 60%),linear-gradient(var(--panelTop),var(--panelBottom))}
+.tile40{width:40px;height:40px;border-radius:12px;background:var(--roseTint);display:flex;align-items:center;justify-content:center;flex:none}
