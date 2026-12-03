@@ -18,7 +18,7 @@ data class DebtEntity(
     val principalMinor: Long,
     val startEpochDay: Long,
     val firstEpochDay: Long?,
-    val endEpochDay: Long,
+    val endEpochDay: Long?,
     val period: String,
     val method: String,
     val rateBp: Int,

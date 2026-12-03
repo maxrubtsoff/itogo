@@ -405,7 +405,7 @@ class BackupManager(
                 put(JSONObject().apply {
                     put("id", d.id); put("side", d.side); put("title", d.title); put("counterparty", d.counterparty ?: JSONObject.NULL)
                     put("principalMinor", d.principalMinor); put("startEpochDay", d.startEpochDay)
-                    put("firstEpochDay", d.firstEpochDay ?: JSONObject.NULL); put("endEpochDay", d.endEpochDay)
+                    put("firstEpochDay", d.firstEpochDay ?: JSONObject.NULL); put("endEpochDay", d.endEpochDay ?: JSONObject.NULL)
                     put("period", d.period); put("method", d.method); put("rateBp", d.rateBp)
                     put("totalMinor", d.totalMinor ?: JSONObject.NULL); put("closedEpochDay", d.closedEpochDay ?: JSONObject.NULL)
                     put("createdAt", d.createdAt)
@@ -706,7 +706,7 @@ class BackupManager(
                     counterparty = o.optStringOrNull("counterparty"), principalMinor = o.getLong("principalMinor"),
                     startEpochDay = o.getLong("startEpochDay"),
                     firstEpochDay = if (o.isNull("firstEpochDay") || !o.has("firstEpochDay")) null else o.getLong("firstEpochDay"),
-                    endEpochDay = o.getLong("endEpochDay"), period = o.getString("period"), method = o.getString("method"),
+                    endEpochDay = if (o.isNull("endEpochDay") || !o.has("endEpochDay")) null else o.getLong("endEpochDay"), period = o.getString("period"), method = o.getString("method"),
                     rateBp = o.getInt("rateBp"),
                     totalMinor = if (o.isNull("totalMinor") || !o.has("totalMinor")) null else o.getLong("totalMinor"),
                     closedEpochDay = if (o.isNull("closedEpochDay") || !o.has("closedEpochDay")) null else o.getLong("closedEpochDay"),

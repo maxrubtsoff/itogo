@@ -16,7 +16,7 @@ import java.time.LocalDate
 internal fun debt(
     principalMinor: Long = 300_000L,
     start: LocalDate = LocalDate.of(2026, 1, 1),
-    end: LocalDate = LocalDate.of(2026, 4, 1),
+    end: LocalDate? = LocalDate.of(2026, 4, 1),
     period: RepayPeriod = RepayPeriod.MONTH,
     method: InterestMethod = InterestMethod.NONE,
     rateBp: Int = 0,

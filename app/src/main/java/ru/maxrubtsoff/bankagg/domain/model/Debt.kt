@@ -7,7 +7,9 @@ enum class DebtSide(val sign: Int) { OWED_TO_ME(1), I_OWE(-1) }
 
 /** How often a part is paid; the order is the order in the list. */
 enum class RepayPeriod(val periodsPerYear: Int) {
-    ONCE(1), DAY(365), WEEK(52), MONTH(12), YEAR(1)
+    ONCE(1), DAY(365), WEEK(52), MONTH(12), YEAR(1),
+    /** «Без графика»: no plan; only an optional «вернуть до» makes one row at that day. */
+    FREE(1)
 }
 
 /** How the interest is counted; all of them make a schedule of planned payments. */
@@ -32,7 +34,8 @@ data class Debt(
     val startDate: LocalDate,
     /** The first planned payment; null — one period after [startDate]. */
     val firstPaymentDate: LocalDate?,
-    val endDate: LocalDate,
+    /** The last payment, or «вернуть до»; null only for [RepayPeriod.FREE]. */
+    val endDate: LocalDate?,
     val period: RepayPeriod,
     val terms: DebtTerms,
     val closedAt: LocalDate?,
@@ -84,9 +87,10 @@ data class DebtView(
     val progress: Float,
     val planProgress: Float
 ) {
-    /** Where the repay is against the plan. */
+    /** Where the repay is against the plan (no plan — on it). */
     val pace: DebtPace
         get() = when {
+            rows.isEmpty() -> DebtPace.ON_PLAN
             aheadBy.minor > 0 -> DebtPace.AHEAD
             aheadBy.minor < 0 -> DebtPace.BEHIND
             else -> DebtPace.ON_PLAN

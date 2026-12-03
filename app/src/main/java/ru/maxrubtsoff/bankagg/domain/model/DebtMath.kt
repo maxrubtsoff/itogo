@@ -26,7 +26,7 @@ object DebtMath {
     // --- plan ---
 
     private fun step(from: LocalDate, period: RepayPeriod, k: Long): LocalDate = when (period) {
-        RepayPeriod.ONCE, RepayPeriod.DAY -> from.plusDays(k)
+        RepayPeriod.ONCE, RepayPeriod.FREE, RepayPeriod.DAY -> from.plusDays(k)
         RepayPeriod.WEEK -> from.plusWeeks(k)
         RepayPeriod.MONTH -> from.plusMonths(k)
         RepayPeriod.YEAR -> from.plusYears(k)
@@ -34,8 +34,8 @@ object DebtMath {
 
     /** Dates of the planned payments: first one, then one a period, the end date is always the last. */
     fun dates(debt: Debt): List<LocalDate> {
-        val end = debt.endDate
-        if (debt.period == RepayPeriod.ONCE) return listOf(end)
+        val end = debt.endDate ?: return emptyList()
+        if (debt.period == RepayPeriod.ONCE || debt.period == RepayPeriod.FREE) return listOf(end)
         // Always counted from one anchor, never step by step: no drift after a 31st.
         val base = debt.firstPaymentDate ?: debt.startDate
         val shift = if (debt.firstPaymentDate == null) 1L else 0L
@@ -65,10 +65,11 @@ object DebtMath {
     fun schedule(debt: Debt): List<PlannedPayment> {
         val dates = dates(debt)
         val n = dates.size
+        if (n == 0) return emptyList()
         val p = debt.principal.minor
         val t = debt.terms
         val rate = t.rateBp
-        val termDays = max(0L, ChronoUnit.DAYS.between(debt.startDate, debt.endDate))
+        val termDays = max(0L, ChronoUnit.DAYS.between(debt.startDate, dates.last()))
         val bodies = LongArray(n) { share(p, n, it) }
         val interests = LongArray(n)
         when (t.method) {
@@ -88,7 +89,7 @@ object DebtMath {
                 }
             }
             InterestMethod.ANNUITY -> if (rate != 0) {
-                val i = if (debt.period == RepayPeriod.ONCE) BigDecimal(rate.toLong() * termDays).divide(BigDecimal(10_000L * 365L), MC)
+                val i = if (debt.period == RepayPeriod.ONCE || debt.period == RepayPeriod.FREE) BigDecimal(rate.toLong() * termDays).divide(BigDecimal(10_000L * 365L), MC)
                 else BigDecimal(rate).divide(BigDecimal(10_000L * debt.period.periodsPerYear), MC)
                 val growth = BigDecimal.ONE.add(i).pow(n, MC)
                 val payment = if (i.signum() == 0) BigDecimal(p).divide(BigDecimal(n), MC)
@@ -107,7 +108,12 @@ object DebtMath {
         return List(n) { PlannedPayment(it + 1, dates[it], Money.ofMinor(bodies[it] + interests[it]), Money.ofMinor(bodies[it]), Money.ofMinor(interests[it])) }
     }
 
-    fun totalToRepay(debt: Debt): Money = Money.ofMinor(schedule(debt).sumOf { it.amount.minor })
+    fun totalToRepay(debt: Debt): Money = Money.ofMinor(totalOf(debt, schedule(debt)))
+
+    /** Without a plan (no schedule, no deadline) there is only the principal, or the agreed total. */
+    private fun totalOf(debt: Debt, plan: List<PlannedPayment>): Long =
+        if (plan.isNotEmpty()) plan.sumOf { it.amount.minor }
+        else max(debt.principal.minor, debt.terms.totalToReturn?.minor.takeIf { debt.terms.method == InterestMethod.FIXED_TOTAL } ?: 0L)
 
     fun paid(debt: Debt, asOf: LocalDate): Money =
         Money.ofMinor(debt.payments.filter { !it.date.isAfter(asOf) }.sumOf { it.amount.minor })
@@ -166,7 +172,7 @@ object DebtMath {
 
     /** The default sum of a payment: the rest of the first row not covered. */
     fun suggestedPayment(debt: Debt, asOf: LocalDate): Money =
-        view(debt, asOf).next?.let { it.planned.amount - it.covered } ?: Money.ZERO
+        view(debt, asOf).let { v -> v.next?.let { it.planned.amount - it.covered } ?: v.remainingTotal }
 
     /** Every row dated up to [today] as a payment of its own sum on its own date (ids are given by the caller). */
     fun pastAsPaid(debt: Debt, today: LocalDate): List<Pair<LocalDate, Money>> =
@@ -174,7 +180,7 @@ object DebtMath {
 
     fun view(debt: Debt, asOf: LocalDate): DebtView {
         val plan = schedule(debt)
-        val total = plan.sumOf { it.amount.minor }
+        val total = totalOf(debt, plan)
         val alloc = allocate(plan, debt.payments, asOf)
         val paid = debt.payments.filter { !it.date.isAfter(asOf) }.sumOf { it.amount.minor }
         val plannedToDate = plan.filter { !it.date.isAfter(asOf) }.sumOf { it.amount.minor }
@@ -196,7 +202,7 @@ object DebtMath {
             totalToRepay = Money.ofMinor(total),
             paid = Money.ofMinor(paid),
             remainingTotal = Money.ofMinor(remaining),
-            remainingBody = Money.ofMinor(max(0L, debt.principal.minor - alloc.bodyPaid.minor)),
+            remainingBody = Money.ofMinor(max(0L, debt.principal.minor - if (plan.isEmpty()) paid else alloc.bodyPaid.minor)),
             plannedToDate = Money.ofMinor(plannedToDate),
             aheadBy = Money.ofMinor(paid - plannedToDate),
             overdue = Money.ofMinor(overdue),
@@ -280,7 +286,7 @@ object DebtMath {
     fun gridColumns(period: RepayPeriod): Int = when (period) {
         RepayPeriod.DAY -> 7
         RepayPeriod.WEEK -> 13
-        RepayPeriod.MONTH, RepayPeriod.ONCE -> 12
+        RepayPeriod.MONTH, RepayPeriod.ONCE, RepayPeriod.FREE -> 12
         RepayPeriod.YEAR -> 10
     }
 
@@ -292,14 +298,14 @@ object DebtMath {
             val start = unitStart(q, period)
             q to min(12, (ChronoUnit.DAYS.between(start, date) / 7).toInt())
         }
-        RepayPeriod.MONTH, RepayPeriod.ONCE -> date.year.toLong() to (date.monthValue - 1)
+        RepayPeriod.MONTH, RepayPeriod.ONCE, RepayPeriod.FREE -> date.year.toLong() to (date.monthValue - 1)
         RepayPeriod.YEAR -> Math.floorDiv(date.year, 10).toLong() to Math.floorMod(date.year, 10)
     }
 
     private fun unitStart(unit: Long, period: RepayPeriod): LocalDate = when (period) {
         RepayPeriod.DAY -> LocalDate.ofEpochDay(unit * 7 + 4)
         RepayPeriod.WEEK -> LocalDate.of((unit / 4).toInt(), ((unit % 4) * 3 + 1).toInt(), 1)
-        RepayPeriod.MONTH, RepayPeriod.ONCE -> LocalDate.of(unit.toInt(), 1, 1)
+        RepayPeriod.MONTH, RepayPeriod.ONCE, RepayPeriod.FREE -> LocalDate.of(unit.toInt(), 1, 1)
         RepayPeriod.YEAR -> LocalDate.of((unit * 10).toInt(), 1, 1)
     }
 

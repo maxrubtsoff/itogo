@@ -18,7 +18,7 @@ fun DebtEntity.toDomain(payments: List<DebtPayment> = emptyList()) = Debt(
     principal = Money.ofMinor(principalMinor),
     startDate = LocalDate.ofEpochDay(startEpochDay),
     firstPaymentDate = firstEpochDay?.let { LocalDate.ofEpochDay(it) },
-    endDate = LocalDate.ofEpochDay(endEpochDay),
+    endDate = endEpochDay?.let { LocalDate.ofEpochDay(it) },
     period = RepayPeriod.entries.firstOrNull { it.name == period } ?: RepayPeriod.ONCE,
     terms = DebtTerms(
         method = InterestMethod.entries.firstOrNull { it.name == method } ?: InterestMethod.NONE,
@@ -33,7 +33,7 @@ fun DebtEntity.toDomain(payments: List<DebtPayment> = emptyList()) = Debt(
 fun Debt.toEntity() = DebtEntity(
     id = id, side = side.name, title = title, counterparty = counterparty,
     principalMinor = principal.minor, startEpochDay = startDate.toEpochDay(), firstEpochDay = firstPaymentDate?.toEpochDay(),
-    endEpochDay = endDate.toEpochDay(), period = period.name, method = terms.method.name, rateBp = terms.rateBp,
+    endEpochDay = endDate?.toEpochDay(), period = period.name, method = terms.method.name, rateBp = terms.rateBp,
     totalMinor = terms.totalToReturn?.minor, closedEpochDay = closedAt?.toEpochDay(), createdAt = createdAt
 )
 

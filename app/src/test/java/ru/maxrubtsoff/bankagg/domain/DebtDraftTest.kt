@@ -62,4 +62,11 @@ class DebtDraftTest {
         assertNull(RateText.parseBp("0"))
         assertNull(RateText.parseBp("100.5"))
     }
+
+    @Test fun free_endIsOptional_otherPeriodsNeedIt() {
+        assertTrue(ok.copy(period = RepayPeriod.FREE, endDate = null).errors().isEmpty())
+        assertEquals(setOf(DebtDraftError.NO_END), ok.copy(endDate = null).errors())
+        // No deadline — no term, so a typed rate is not asked for.
+        assertTrue(ok.copy(period = RepayPeriod.FREE, endDate = null, method = InterestMethod.FLAT).errors().isEmpty())
+    }
 }

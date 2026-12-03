@@ -186,4 +186,28 @@ class DebtProgressTest {
     @Test fun side_isKept() {
         assertTrue(debt(side = DebtSide.I_OWE).side.sign < 0)
     }
+
+    // --- «Без графика» ---
+
+    @Test fun free_noDeadline_noPlan_neverOverdue() {
+        val free = debt(period = RepayPeriod.FREE, end = null, payments = listOf(pay(2, 1, 100_000L)))
+        val v = DebtMath.view(free, LocalDate.of(2030, 1, 1))
+        assertTrue(v.rows.isEmpty())
+        assertEquals(300_000L, v.totalToRepay.minor)
+        assertEquals(200_000L, v.remainingTotal.minor)
+        assertEquals(200_000L, v.remainingBody.minor)
+        assertEquals(0L, v.overdue.minor)
+        assertEquals(DebtState.ACTIVE, v.state)
+        assertEquals(DebtPace.ON_PLAN, v.pace)
+        assertEquals(200_000L, DebtMath.suggestedPayment(free, d(3, 1)).minor)
+        assertEquals(DebtPaymentError.ABOVE_REMAINING, DebtMath.paymentError(free, Money.ofMinor(200_001L), d(3, 1)))
+        assertEquals(200_000L, DebtMath.capitalValue(listOf(free), d(3, 1)))
+    }
+
+    @Test fun free_withDeadline_oneRow_overdueOnlyAfter() {
+        val free = debt(period = RepayPeriod.FREE, end = d(3, 1))
+        assertEquals(1, DebtMath.view(free, d(2, 1)).rows.size)
+        assertEquals(DebtState.ACTIVE, DebtMath.view(free, d(3, 1)).state)
+        assertEquals(DebtState.OVERDUE, DebtMath.view(free, d(3, 2)).state)
+    }
 }

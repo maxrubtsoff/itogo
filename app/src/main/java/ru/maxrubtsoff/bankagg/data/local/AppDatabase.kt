@@ -44,7 +44,7 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `debts` (`id` TEXT NOT NULL, `side` TEXT NOT NULL, `title` TEXT NOT NULL, " +
                         "`counterparty` TEXT, `principalMinor` INTEGER NOT NULL, `startEpochDay` INTEGER NOT NULL, " +
-                        "`firstEpochDay` INTEGER, `endEpochDay` INTEGER NOT NULL, `period` TEXT NOT NULL, `method` TEXT NOT NULL, " +
+                        "`firstEpochDay` INTEGER, `endEpochDay` INTEGER, `period` TEXT NOT NULL, `method` TEXT NOT NULL, " +
                         "`rateBp` INTEGER NOT NULL, `totalMinor` INTEGER, `closedEpochDay` INTEGER, `createdAt` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`id`))"
                 )
