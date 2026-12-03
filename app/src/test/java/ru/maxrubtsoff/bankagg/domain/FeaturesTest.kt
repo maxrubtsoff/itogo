@@ -81,4 +81,19 @@ class FeaturesTest {
     @Test fun decode_null_includesDebts() {
         assertTrue(Features.decode(null).showDebts)
     }
+
+    @Test fun initial_newInstall_allOn_existingInstall_debtsOff() {
+        assertTrue(Features.initial(null, existingInstall = false).showDebts)
+        val old = Features.initial(null, existingInstall = true)
+        assertFalse(old.showDebts)
+        assertEquals(Feature.entries.size - 1, old.enabled.size)
+        // A saved choice is decoded as it is.
+        assertTrue(Features.initial(Features.encode(Features(setOf(Feature.DEBTS, Feature.CASH))), existingInstall = true).showDebts)
+    }
+
+    @Test fun partsOnEnable_debtsJoinTheCapital_othersStay() {
+        val saved = setOf(CapitalPart.ACCOUNTS, CapitalPart.CASH)
+        assertEquals(saved + CapitalPart.DEBTS, Features.partsOnEnable(saved, Feature.DEBTS))
+        assertEquals(saved, Features.partsOnEnable(saved, Feature.DEPOSITS))
+    }
 }

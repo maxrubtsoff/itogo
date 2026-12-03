@@ -107,14 +107,17 @@ object DebtText {
     }
 
     /** The caption of a picked row of the chart: the date, then what is known about it. */
-    fun caption(r: PlanRow, today: LocalDate, hide: Boolean = false): Pair<String, String> {
+    fun caption(r: PlanRow, today: LocalDate, hide: Boolean = false, side: DebtSide = DebtSide.OWED_TO_ME): Pair<String, String> {
+        // «пришло» is what is owed to me; what I owe, I «заплатил».
+        val got = if (side == DebtSide.OWED_TO_ME) "пришло" else "заплатил"
+        val none = if (side == DebtSide.OWED_TO_ME) "не пришло" else "не заплатил"
         val head = " · ${r.planned.amount.format()}"
         val rest = when (r.state) {
             RowState.ON_TIME -> "$head · оплачен"
             RowState.LATE -> "$head · оплачен ${r.coveredOn?.let { short(it) }.orEmpty()} · на ${RuPlural.days(r.daysLate)} позже"
-            RowState.PARTIAL -> "$head · пришло ${p(r.covered, hide)}"
+            RowState.PARTIAL -> "$head · $got ${p(r.covered, hide)}"
             RowState.OVERDUE ->
-                if (r.covered.minor > 0L) "$head · пришло ${p(r.covered, hide)} · просрочен" else "$head · не пришло · просрочен"
+                if (r.covered.minor > 0L) "$head · $got ${p(r.covered, hide)} · просрочен" else "$head · $none · просрочен"
             RowState.DUE -> "$head · сегодня"
             RowState.FUTURE -> "$head · впереди"
         }

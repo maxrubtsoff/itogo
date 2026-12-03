@@ -81,7 +81,12 @@ class SettingsStore(context: Context) : SettingsRepository {
 
     // ---- sections (F-21) ----
 
-    private val _features = MutableStateFlow(Features.decode(prefs.getStringSet(KEY_FEATURES, null)))
+    private val _features = MutableStateFlow(
+        Features.initial(
+            prefs.getStringSet(KEY_FEATURES, null),
+            existingInstall = prefs.getBoolean(KEY_ONBOARDED, prefs.contains(KEY_PACKAGES) || prefs.getLong(KEY_LAST_BACKUP, 0L) > 0L)
+        )
+    )
     override val features: Flow<Features> = _features.asStateFlow()
 
     override suspend fun setFeatures(features: Features) {
@@ -98,6 +103,8 @@ class SettingsStore(context: Context) : SettingsRepository {
     override val onboarded: Flow<Boolean> = _onboarded.asStateFlow()
 
     override suspend fun setOnboarded(done: Boolean) {
+        // A fresh install that never touched the sections keeps «all on» on paper from now on (F-64).
+        if (done && !prefs.contains(KEY_FEATURES)) prefs.edit().putStringSet(KEY_FEATURES, Features.encode(_features.value)).apply()
         prefs.edit().putBoolean(KEY_ONBOARDED, done).apply()
         _onboarded.value = done
     }

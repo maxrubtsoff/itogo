@@ -217,7 +217,7 @@ private fun PlanAndFact(v: DebtView, today: LocalDate) {
                 Text(DebtText.chartMeta(v, chart), style = MaterialTheme.typography.bodySmall, color = Slitok.Muted)
             }
             if (chart is DebtChart.Grid && row != null) {
-                val (lead, rest) = DebtText.caption(row, today, hide)
+                val (lead, rest) = DebtText.caption(row, today, hide, v.debt.side)
                 Row(Modifier.padding(top = 10.dp).heightIn(min = 18.dp)) {
                     MoneyText(lead, style = MaterialTheme.typography.bodyMedium, color = Slitok.Brass2, maxLines = 1)
                     MoneyText(rest, style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, maxLines = 1)

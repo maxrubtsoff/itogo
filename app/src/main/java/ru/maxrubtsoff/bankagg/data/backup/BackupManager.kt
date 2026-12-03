@@ -752,7 +752,9 @@ class BackupManager(
                 CashChangeEntity(atMs = o.getLong("atMs"), amountMinor = o.getLong("amountMinor"), deltaMinor = o.getLong("deltaMinor"))
             },
             capitalParts = root.optJSONArray("capitalParts")?.let { arr ->
-                (0 until arr.length()).mapNotNull { CapitalPart.fromKey(arr.getString(it)) }.toSet()
+                // A copy older than v11 knows no debts: their card is not left out (F-64).
+                (0 until arr.length()).mapNotNull { CapitalPart.fromKey(arr.getString(it)) }.toSet() +
+                    if (version < 11) setOf(CapitalPart.DEBTS) else emptySet()
             },
             rates = root.objects("rates").map { o ->
                 FxRateEntity(o.getString("code"), o.getLong("epochDay"), o.getLong("rubPerUnitMicro"))

@@ -200,12 +200,9 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
                 }
 
                 Panel(Modifier.fillMaxWidth(), radius = 20.dp) {
-                    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                        Row(Modifier.fillMaxWidth().height(52.dp).clickable { interest = !interest }, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Проценты", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            SlitokSwitch(interest, onChange = null)
-                        }
-                        if (interest) {
+                    Column(Modifier.padding(bottom = if (interest) 16.dp else 0.dp)) {
+                        SwitchRow("Проценты", interest, { interest = it })
+                        if (interest) Column(Modifier.padding(horizontal = 16.dp)) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 methods.forEach { m -> SlitokChip(methodTitle(m), selected = m == activeMethod, onClick = { method = m }) }
                             }

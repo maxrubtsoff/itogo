@@ -57,7 +57,12 @@ class SettingsViewModel(
 
     val features: StateFlow<Features> = settings.features.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Features.ALL)
 
-    fun toggleFeature(f: Feature) = viewModelScope.launch { settings.setFeatures(settings.currentFeatures().toggle(f)) }
+    fun toggleFeature(f: Feature) = viewModelScope.launch {
+        val next = settings.currentFeatures().toggle(f)
+        settings.setFeatures(next)
+        // F-64: a card of the debts counts in the capital from the moment they are on.
+        if (f in next.enabled) settings.setCapitalParts(Features.partsOnEnable(settings.currentCapitalParts(), f))
+    }
 
     fun finishOnboarding() = viewModelScope.launch { settings.setOnboarded(true) }
 

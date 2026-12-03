@@ -50,4 +50,11 @@ class DebtTextTest {
         assertNotNull(g.fold)
         assertEquals(3, g.fold!!.rows) // weeks of 5, 12, 19 Jan; the 26th still has 1 Feb to pay
     }
+
+    @Test fun caption_iOwe_paidWords() {
+        val partial = DebtMath.view(debt(side = DebtSide.I_OWE, payments = listOf(pay(2, 1, 40_000L))), d(2, 20)).rows[0]
+        assertEquals(" · 1${nb}000${nb}₽ · заплатил 400 · просрочен", DebtText.caption(partial, d(2, 20), side = DebtSide.I_OWE).second)
+        val none = DebtMath.view(debt(side = DebtSide.I_OWE), d(2, 20)).rows[0]
+        assertEquals(" · 1${nb}000${nb}₽ · не заплатил · просрочен", DebtText.caption(none, d(2, 20), side = DebtSide.I_OWE).second)
+    }
 }

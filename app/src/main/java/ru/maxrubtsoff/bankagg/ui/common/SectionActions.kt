@@ -34,7 +34,9 @@ fun SectionActions(
     controls: @Composable RowScope.() -> Unit = {},
     onAdd: (() -> Unit)? = null,
     addDescription: String = "Добавить",
-    lead: (@Composable () -> Unit)? = null
+    lead: (@Composable () -> Unit)? = null,
+    /** A quiet line when there is nothing to show yet («Долгов пока нет»). */
+    summaryColor: androidx.compose.ui.graphics.Color = Slitok.Fg
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -49,7 +51,7 @@ fun SectionActions(
                 Text(
                     summary,
                     style = MaterialTheme.typography.titleMedium,
-                    color = Slitok.Fg,
+                    color = summaryColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)

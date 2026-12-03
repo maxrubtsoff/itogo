@@ -101,6 +101,18 @@ data class Features(val enabled: Set<Feature>) {
             return Features(if (NO_SUBSCRIPTIONS in keys) picked - Feature.SUBSCRIPTIONS else picked + Feature.SUBSCRIPTIONS)
         }
 
+        /**
+         * What a start-up holds (F-64). A choice that was saved is decoded as it is. With none saved a new
+         * install keeps everything on, while an install that already existed ([existingInstall]) keeps
+         * «Долги» off: a new function must not surface by itself for those who were using the app.
+         */
+        fun initial(saved: Set<String>?, existingInstall: Boolean): Features =
+            if (saved == null && existingInstall) Features(Feature.entries.toSet() - Feature.DEBTS) else decode(saved)
+
+        /** Switching «Долги» on puts their card into the capital too; the user may take it off there. */
+        fun partsOnEnable(parts: Set<CapitalPart>, f: Feature): Set<CapitalPart> =
+            if (f == Feature.DEBTS) parts + CapitalPart.DEBTS else parts
+
         fun encode(f: Features): Set<String> =
             f.enabled.map { it.key }.toSet() + if (Feature.SUBSCRIPTIONS in f.enabled) emptySet() else setOf(NO_SUBSCRIPTIONS)
     }

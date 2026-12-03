@@ -96,7 +96,8 @@ fun DebtsSection(vm: DebtsViewModel, onOpen: (String) -> Unit, onCreate: (DebtSi
                 )
             },
             onAdd = { adding = true },
-            addDescription = "Добавить долг"
+            addDescription = "Добавить долг",
+            summaryColor = if (empty) Slitok.Muted else Slitok.Fg
         )
         if (empty) {
             Column(
