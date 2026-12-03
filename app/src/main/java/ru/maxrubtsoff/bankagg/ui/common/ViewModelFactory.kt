@@ -9,6 +9,7 @@ import ru.maxrubtsoff.bankagg.ui.capital.CapitalViewModel
 import ru.maxrubtsoff.bankagg.ui.history.CapitalHistoryViewModel
 import ru.maxrubtsoff.bankagg.ui.cashback.CashbackViewModel
 import ru.maxrubtsoff.bankagg.ui.subscriptions.SubscriptionsViewModel
+import ru.maxrubtsoff.bankagg.ui.debts.DebtsViewModel
 import ru.maxrubtsoff.bankagg.ui.deposits.DepositsViewModel
 import ru.maxrubtsoff.bankagg.ui.log.LogViewModel
 import ru.maxrubtsoff.bankagg.ui.settings.SettingsViewModel
@@ -87,6 +88,8 @@ class ViewModelFactory(
                 container.undo,
                 container.settings
             ) as T
+        modelClass.isAssignableFrom(DebtsViewModel::class.java) ->
+            DebtsViewModel(container.debtRepository, container.today, container.undo) as T
         else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
     }
 }
@@ -140,6 +143,8 @@ class SandboxViewModelFactory(
                 container.undo,
                 container.settings
             ) as T
+        modelClass.isAssignableFrom(DebtsViewModel::class.java) ->
+            DebtsViewModel(container.debtRepository, container.today, container.undo) as T
         else -> throw IllegalArgumentException("No sandbox ViewModel: ${modelClass.name}")
     }
 }

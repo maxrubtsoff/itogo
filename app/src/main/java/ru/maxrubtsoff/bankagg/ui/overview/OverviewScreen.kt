@@ -108,6 +108,7 @@ import ru.maxrubtsoff.bankagg.ui.common.SummaryTile
 import ru.maxrubtsoff.bankagg.ui.common.rememberBankAccent
 import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Savings
 import ru.maxrubtsoff.bankagg.ui.capital.CapitalViewModel
@@ -490,7 +491,7 @@ private fun CapitalPart.icon() = when (this) {
     CapitalPart.DEPOSITS -> Icons.Filled.Savings
     CapitalPart.CURRENCY -> Icons.Filled.CurrencyExchange
     CapitalPart.CASH -> Icons.Filled.Payments
-    CapitalPart.DEBTS -> Icons.Filled.Payments // TODO(F-64 UI): icon from the mockup
+    CapitalPart.DEBTS -> Icons.Filled.Handshake
 }
 
 @Composable

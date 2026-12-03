@@ -77,12 +77,12 @@ fun FeaturesScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 
 /**
  * «Что храним» (F-21, F-30): two groups, as the tabs — «Капитал» with its four
- * parts and «Платежи» with cashback and subscriptions. The last plate on can't go off.
+ * parts and «Платежи» with cashback, subscriptions and debts. The last plate on can't go off.
  */
 @Composable
 fun FeaturesGrid(features: Features, onToggle: (Feature) -> Unit) {
     val capital = listOf(Feature.ACCOUNTS, Feature.DEPOSITS, Feature.CURRENCY, Feature.CASH)
-    val payments = listOf(Feature.CASHBACK, Feature.SUBSCRIPTIONS)
+    val payments = listOf(Feature.CASHBACK, Feature.SUBSCRIPTIONS, Feature.DEBTS)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("КАПИТАЛ", style = MaterialTheme.typography.labelSmall, color = Slitok.Faint, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
         capital.chunked(2).forEach { pair ->
@@ -91,8 +91,10 @@ fun FeaturesGrid(features: Features, onToggle: (Feature) -> Unit) {
             }
         }
         Text("ПЛАТЕЖИ", style = MaterialTheme.typography.labelSmall, color = Slitok.Faint, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            payments.forEach { f -> FeatureTile(f, features.has(f), features, Modifier.weight(1f), onToggle) }
+        payments.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { f -> FeatureTile(f, features.has(f), features, Modifier.weight(1f), onToggle) }
+            }
         }
     }
 }
@@ -156,7 +158,7 @@ fun Feature.title(): String = when (this) {
     Feature.CASH -> "Наличные"
     Feature.CASHBACK -> "Кэшбэк"
     Feature.SUBSCRIPTIONS -> "Подписки"
-    Feature.DEBTS -> "Долги" // TODO(F-64 UI)
+    Feature.DEBTS -> "Долги"
 }
 
 private fun Feature.subtitle(): String = when (this) {
@@ -166,7 +168,7 @@ private fun Feature.subtitle(): String = when (this) {
     Feature.CASH -> "сумма на руках"
     Feature.CASHBACK -> "категории по месяцам"
     Feature.SUBSCRIPTIONS -> "регулярные списания"
-    Feature.DEBTS -> "мне должны, я должен" // TODO(F-64 UI)
+    Feature.DEBTS -> "мне должны, я должен"
 }
 
 fun Feature.color(): Color = when (this) {

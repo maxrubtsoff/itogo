@@ -117,6 +117,9 @@ enum class DebtPaymentError { NOT_POSITIVE, ABOVE_REMAINING }
 /** A point of the cumulative line; [fact] is null in the future. */
 data class DebtLinePoint(val date: LocalDate, val planned: Money, val fact: Money?)
 
+/** The leading rows of a day grid that are paid in full: shown as one line, opened by a tap. */
+data class DebtGridFold(val rows: Int, val from: LocalDate, val to: LocalDate, val paid: Money, val planned: Money)
+
 /** One row of the grid; [cells] has the grid's width, null — an empty slot. */
 data class DebtGridRow(val start: LocalDate, val cells: List<PlanRow?>)
 
@@ -124,5 +127,5 @@ data class DebtGridRow(val start: LocalDate, val cells: List<PlanRow?>)
 sealed interface DebtChart {
     data class Line(val points: List<DebtLinePoint>, val total: Money) : DebtChart
     /** [columns]: DAY — 7 (a week a row), WEEK — 13 (a quarter), MONTH — 12 (a year), YEAR — 10 (a decade). */
-    data class Grid(val period: RepayPeriod, val columns: Int, val rows: List<DebtGridRow>) : DebtChart
+    data class Grid(val period: RepayPeriod, val columns: Int, val rows: List<DebtGridRow>, val fold: DebtGridFold? = null) : DebtChart
 }

@@ -31,7 +31,8 @@ fun CapitalPartArt(part: CapitalPart, modifier: Modifier = Modifier) {
                 CapitalPart.ACCOUNTS -> card()
                 CapitalPart.DEPOSITS -> safe()
                 CapitalPart.CURRENCY -> coins()
-                CapitalPart.CASH, CapitalPart.DEBTS -> cash() // TODO(F-64 UI): own art for DEBTS
+                CapitalPart.CASH -> cash()
+                CapitalPart.DEBTS -> debts()
             }
         }
     }
@@ -95,6 +96,24 @@ private fun DrawScope.coins() {
     rotate(-30f, pivot = Offset(29f, 28f)) {
         drawOval(Color.White.copy(alpha = 0.35f), Offset(21f, 24f), Size(16f, 8f))
     }
+}
+
+/** Долги: a rose and a brass coin, two arrows going round them — what goes out comes back. */
+private fun DrawScope.debts() {
+    val face = { c: Offset, r: Float, stops: List<Color> ->
+        Brush.linearGradient(stops, start = c - Offset(r, r), end = c + Offset(r, r))
+    }
+    drawCircle(face(Offset(30f, 42f), 17f, listOf(Color(0xFFF3B3CF), Color(0xFFB9628A))), 17f, Offset(30f, 42f))
+    drawCircle(Color(0xFF14120E).copy(alpha = 0.25f), 11.5f, Offset(30f, 42f), style = Stroke(1.1f))
+    drawCircle(face(Offset(62f, 32f), 17f, listOf(Color(0xFFF0C878), Color(0xFF9C7330))), 17f, Offset(62f, 32f))
+    drawCircle(Color(0xFF14120E).copy(alpha = 0.25f), 11.5f, Offset(62f, 32f), style = Stroke(1.1f))
+    val ink = Color(0xFFEEF3F0).copy(alpha = 0.7f)
+    drawArc(ink, startAngle = 200f, sweepAngle = 110f, useCenter = false, topLeft = Offset(26f, 6f), size = Size(34f, 24f), style = Stroke(1.4f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    drawLine(ink, Offset(56f, 8f), Offset(60f, 13f), 1.4f)
+    drawLine(ink, Offset(56f, 8f), Offset(52f, 13f), 1.4f)
+    drawArc(ink, startAngle = 20f, sweepAngle = 110f, useCenter = false, topLeft = Offset(32f, 40f), size = Size(34f, 24f), style = Stroke(1.4f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    drawLine(ink, Offset(36f, 62f), Offset(32f, 57f), 1.4f)
+    drawLine(ink, Offset(36f, 62f), Offset(41f, 62.5f), 1.4f)
 }
 
 /** Наличные: a rounded stack of notes with a flat brass band. */

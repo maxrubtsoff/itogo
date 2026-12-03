@@ -32,6 +32,9 @@ object DebtMath {
         RepayPeriod.YEAR -> from.plusYears(k)
     }
 
+    /** Where the first payment falls when nobody picked it: one period after the start. */
+    fun defaultFirst(start: LocalDate, period: RepayPeriod): LocalDate = step(start, period, 1)
+
     /** Dates of the planned payments: first one, then one a period, the end date is always the last. */
     fun dates(debt: Debt): List<LocalDate> {
         val end = debt.endDate ?: return emptyList()
@@ -328,6 +331,21 @@ object DebtMath {
         val rowCount = slots.last() / cols + 1
         val cells = Array(rowCount) { arrayOfNulls<PlanRow>(cols) }
         slots.forEachIndexed { i, s -> cells[s / cols][s % cols] = rows[i] }
-        return DebtChart.Grid(period, cols, List(rowCount) { DebtGridRow(unitStart(first + it, period), cells[it].toList()) })
+        val gridRows = List(rowCount) { DebtGridRow(unitStart(first + it, period), cells[it].toList()) }
+        return DebtChart.Grid(period, cols, gridRows, fold = if (period == RepayPeriod.DAY) foldOf(gridRows) else null)
+    }
+
+    private fun isPaid(r: PlanRow) = r.state == RowState.ON_TIME || r.state == RowState.LATE
+
+    /** Day grid only: the leading weeks all paid in full, but never the whole grid. */
+    private fun foldOf(rows: List<DebtGridRow>): DebtGridFold? {
+        val n = rows.takeWhile { row -> row.cells.filterNotNull().all(::isPaid) }.size.coerceAtMost(rows.size - 1)
+        if (n <= 0) return null
+        val cells = rows.take(n).flatMap { it.cells.filterNotNull() }
+        if (cells.isEmpty()) return null
+        return DebtGridFold(
+            rows = n, from = cells.first().planned.date, to = cells.last().planned.date,
+            paid = Money.ofMinor(cells.sumOf { it.covered.minor }), planned = Money.ofMinor(cells.sumOf { it.planned.amount.minor })
+        )
     }
 }

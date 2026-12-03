@@ -60,6 +60,11 @@ import ru.maxrubtsoff.bankagg.ui.subscriptions.SubscriptionCardScreen
 import ru.maxrubtsoff.bankagg.ui.subscriptions.SubscriptionFormScreen
 import ru.maxrubtsoff.bankagg.ui.subscriptions.SubscriptionsSection
 import ru.maxrubtsoff.bankagg.ui.subscriptions.SubscriptionsViewModel
+import ru.maxrubtsoff.bankagg.ui.debts.DebtDetailScreen
+import ru.maxrubtsoff.bankagg.ui.debts.DebtFormScreen
+import ru.maxrubtsoff.bankagg.ui.debts.DebtsSection
+import ru.maxrubtsoff.bankagg.ui.debts.DebtsViewModel
+import ru.maxrubtsoff.bankagg.domain.model.DebtSide
 import ru.maxrubtsoff.bankagg.ui.lock.PhoneCheck
 import ru.maxrubtsoff.bankagg.data.security.PhoneKeys
 import ru.maxrubtsoff.bankagg.ui.common.twoFingerSwipeDown
@@ -215,6 +220,11 @@ private object Routes {
     const val SUBSCRIPTION_EDIT = "subscriptions/edit"
     const val SUBSCRIPTION = "subscriptions/{id}"
     fun subscription(id: String) = "subscriptions/$id"
+    /** F-64: a debt's card and its form ([id] null — a new one of [side]). */
+    const val DEBT = "debt/{id}"
+    fun debt(id: String) = "debt/$id"
+    const val DEBT_EDIT = "debt_edit?id={id}&side={side}"
+    fun debtEdit(id: String? = null, side: DebtSide? = null) = "debt_edit?id=${id.orEmpty()}&side=${side?.name.orEmpty()}"
     const val CAPITAL = "capital?section={section}"
     const val CAPITAL_BASE = "capital"
     fun capital(part: CapitalPart) = "capital?section=${part.key}"
@@ -486,6 +496,7 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
     val cashbackVm: CashbackViewModel = viewModel(factory = factory)
     val subscriptionsVm: SubscriptionsViewModel = viewModel(factory = factory)
     val depositsVm: DepositsViewModel = viewModel(factory = factory)
+    val debtsVm: DebtsViewModel = viewModel(factory = factory)
     val subscriptionsState by subscriptionsVm.state.collectAsStateWithLifecycle()
 
     val snackbar = remember { SnackbarHostState() }
@@ -582,6 +593,7 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
             r.startsWith(AppNotifier.OPEN_DEPOSIT) -> nav.navigate(Routes.depositDetail(r.removePrefix(AppNotifier.OPEN_DEPOSIT)))
             r == AppNotifier.OPEN_CASHBACK -> nav.navigate(Routes.CASHBACK_BASE)
             r == AppNotifier.OPEN_SUBSCRIPTIONS -> nav.navigate("cashback?section=1")
+            r.startsWith(AppNotifier.OPEN_DEBT) -> nav.navigate(Routes.debt(r.removePrefix(AppNotifier.OPEN_DEBT)))
             r == AppNotifier.OPEN_NEW_BANKS -> nav.navigate(Routes.NEW_BANKS)
             r == AppNotifier.OPEN_FEATURES -> nav.navigate(Routes.SETTINGS_FEATURES)
         }
@@ -740,6 +752,8 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
                         vm = capitalVm,
                         cashbackVm = cashbackVm,
                         onOpenCapital = { openPart(it) },
+                        // F-64: a tap on «Долги» opens «Платежи → Долги»; the other parts open their capital section.
+                        onOpenPart = { part -> if (part == CapitalPart.DEBTS) jumpTo("cashback?section=2") else openPart(part) },
                         onOpenHistory = { nav.navigate(Routes.capitalHistory(null)) },
                         onOpenCashback = { openTab(Routes.CASHBACK_BASE) },
                         onOpenCashbackNext = { jumpTo("cashback?offset=1") },
@@ -790,6 +804,14 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
                                 bankKey = paymentsBank
                             )
                         },
+                        debts = {
+                            DebtsSection(
+                                debtsVm,
+                                onOpen = { nav.navigate(Routes.debt(it)) },
+                                onCreate = { side -> nav.navigate(Routes.debtEdit(side = side)) }
+                            )
+                        },
+                        showDebts = features.showDebts,
                         startSection = entry.arguments?.getInt("section") ?: 0,
                         initialOffset = entry.arguments?.getInt("offset") ?: 0,
                         showCashback = features.showCashback,
@@ -799,6 +821,27 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
                         onClearBank = { paymentsBank = null }
                     )
                 }
+            }
+            composable(Routes.DEBT) { entry ->
+                DebtDetailScreen(
+                    debtsVm, entry.arguments?.getString("id").orEmpty(),
+                    onEdit = { nav.navigate(Routes.debtEdit(id = entry.arguments?.getString("id"))) },
+                    onBack = { nav.popBackStack() }
+                )
+            }
+            composable(
+                Routes.DEBT_EDIT,
+                arguments = listOf(
+                    navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("side") { type = NavType.StringType; nullable = true; defaultValue = null }
+                )
+            ) { entry ->
+                DebtFormScreen(
+                    debtsVm,
+                    id = entry.arguments?.getString("id")?.takeIf { it.isNotEmpty() },
+                    newSide = DebtSide.entries.firstOrNull { it.name == entry.arguments?.getString("side") },
+                    onBack = { nav.popBackStack() }
+                )
             }
             composable(Routes.SUBSCRIPTION_EDIT) {
                 SubscriptionFormScreen(subscriptionsVm, onBack = { nav.popBackStack() })
@@ -826,6 +869,7 @@ private fun AppRoot(container: AppContainer, factory: ViewModelFactory, startFea
                         onManualDeposit = { nav.navigate(Routes.DEPOSITS_MANUAL) },
                         onOpenCurrency = { code -> nav.navigate(Routes.currency(code)) },
                         onOpenHistory = { nav.navigate(Routes.capitalHistory(it)) },
+                        onOpenDebt = { nav.navigate(Routes.debt(it)) },
                         selectedPackages = selectedPackages,
                         onOpenBanks = { nav.navigate(Routes.SETTINGS_BANKS) },
                         onAddBank = { nav.navigate(Routes.BANKS_ADD) },

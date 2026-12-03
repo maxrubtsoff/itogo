@@ -93,6 +93,10 @@ import ru.maxrubtsoff.bankagg.ui.common.rememberErrorShake
 import ru.maxrubtsoff.bankagg.ui.common.MoreAction
 import ru.maxrubtsoff.bankagg.ui.common.MoreMenu
 import ru.maxrubtsoff.bankagg.ui.common.Panel
+import ru.maxrubtsoff.bankagg.ui.common.PlanGrid
+import ru.maxrubtsoff.bankagg.ui.common.PlanLineChart
+import ru.maxrubtsoff.bankagg.ui.common.PlanLineLegend
+import ru.maxrubtsoff.bankagg.ui.common.PlanProgressBar
 import ru.maxrubtsoff.bankagg.ui.common.AddShotTile
 import ru.maxrubtsoff.bankagg.ui.common.PendingShotsPlate
 import ru.maxrubtsoff.bankagg.ui.common.DeltaLine
@@ -204,6 +208,8 @@ fun ShowcaseScreen(onBack: () -> Unit) {
 
             Caption("Шапка скрина")
             ShotHeaderDemo()
+            Caption("План и факт долга (PlanProgressBar, PlanLineChart, PlanGrid)")
+            DebtPlanDemo()
 
             Caption("Обучение")
             TourDemo()
@@ -493,6 +499,31 @@ private fun ScanDemo() {
                 if (status == ShotStatus.PROCESSING) "Показать результат" else "Ещё раз",
                 onClick = { status = if (status == ShotStatus.PROCESSING) ShotStatus.RECOGNIZED else ShotStatus.PROCESSING }
             )
+        }
+    }
+}
+
+/** F-64: the bar, the line (12 payments) and the grid (a year of days) over example debts. */
+@Composable
+private fun DebtPlanDemo() {
+    val today = java.time.LocalDate.now()
+    fun debt(period: ru.maxrubtsoff.bankagg.domain.model.RepayPeriod, months: Long, days: Long) = ru.maxrubtsoff.bankagg.domain.model.Debt(
+        id = "demo", side = ru.maxrubtsoff.bankagg.domain.model.DebtSide.OWED_TO_ME, title = "Пример", counterparty = null,
+        principal = Money.ofMajor(120_000.0), startDate = today.minusMonths(months).minusDays(days), firstPaymentDate = null,
+        endDate = today.plusMonths(12 - months).plusDays(40 - days), period = period,
+        terms = ru.maxrubtsoff.bankagg.domain.model.DebtTerms(), closedAt = null, createdAt = 0L,
+        payments = emptyList()
+    )
+    val monthly = ru.maxrubtsoff.bankagg.domain.model.DebtMath.view(debt(ru.maxrubtsoff.bankagg.domain.model.RepayPeriod.MONTH, 5, 0), today)
+    val daily = ru.maxrubtsoff.bankagg.domain.model.DebtMath.view(debt(ru.maxrubtsoff.bankagg.domain.model.RepayPeriod.DAY, 0, 20), today)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        PlanProgressBar(0.36f, 0.42f, Slitok.Rose)
+        PlanProgressBar(0.36f, 0.42f, Slitok.Rose, thick = true)
+        PlanLineChart(monthly, today, Slitok.Rose)
+        PlanLineLegend(Slitok.Rose)
+        var picked by remember { mutableStateOf<ru.maxrubtsoff.bankagg.domain.model.PlanRow?>(null) }
+        (ru.maxrubtsoff.bankagg.domain.model.DebtMath.grid(daily.rows, ru.maxrubtsoff.bankagg.domain.model.RepayPeriod.DAY)).let { g ->
+            PlanGrid(g, today, Slitok.Rose, picked, onSelect = { picked = it })
         }
     }
 }

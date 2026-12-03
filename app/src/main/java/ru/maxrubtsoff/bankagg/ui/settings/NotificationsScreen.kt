@@ -131,7 +131,7 @@ fun NotificationsScreen(reminders: ReminderRepository, notifier: AppNotifier, fe
                                 ReminderKind.DEPOSIT_ENDING -> Triple(kind.label, Icons.Filled.EventAvailable, Slitok.Violet)
                                 ReminderKind.CASHBACK_MONTH -> Triple(kind.label, Icons.Filled.Percent, Slitok.Mint)
                                 ReminderKind.SUBSCRIPTION -> Triple(kind.label, Icons.Filled.Autorenew, Slitok.Sky)
-                                ReminderKind.DEBT_PAYMENT -> Triple(kind.label, Icons.Filled.Payments, Slitok.Rose) // TODO(F-64 UI): icon from the mockup
+                                ReminderKind.DEBT_PAYMENT -> Triple(kind.label, Icons.Filled.Payments, Slitok.Rose)
                             }
                         )
                     }

@@ -1,6 +1,7 @@
 package ru.maxrubtsoff.bankagg.ui.capital
 
 import ru.maxrubtsoff.bankagg.domain.model.TourTarget
+import ru.maxrubtsoff.bankagg.ui.debts.DebtsCapitalSection
 import ru.maxrubtsoff.bankagg.ui.common.tourTarget
 import ru.maxrubtsoff.bankagg.ui.common.rememberTabScrollState
 import ru.maxrubtsoff.bankagg.ui.common.ScreenHeader
@@ -111,7 +112,9 @@ fun CapitalScreen(
     selectedPackages: Set<String> = emptySet(),
     // U-59: the capture log lives in «⋮» of the accounts (U-51: only while accounts are kept).
     showCaptureLog: Boolean = false,
-    onOpenLog: () -> Unit = {}
+    onOpenLog: () -> Unit = {},
+    // F-64: a debt of the «Долги» list opens its card.
+    onOpenDebt: (String) -> Unit = {}
 ) {
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val remembered by vm.lastSection.collectAsStateWithLifecycle()
@@ -184,7 +187,7 @@ fun CapitalScreen(
                             heroExtra = { HeroDelta(vm, snap.today, CapitalPart.DEPOSITS, onOpenHistory) })
                         CapitalPart.CURRENCY -> CurrencySection(vm, snap, onOpenCurrency, onOpenHistory)
                         CapitalPart.CASH -> CashSection(vm, snap, onOpenHistory)
-                        CapitalPart.DEBTS -> Unit // TODO(F-64 UI): DebtsCapitalSection
+                        CapitalPart.DEBTS -> DebtsCapitalSection(snap, onOpenDebt)
                     }
                 }
             }

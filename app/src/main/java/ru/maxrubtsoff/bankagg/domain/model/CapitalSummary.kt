@@ -46,7 +46,15 @@ object CapitalSummary {
                     moveMinor = move
                 )
             }
-            CapitalPart.CASH, CapitalPart.DEBTS -> SummaryLine("", moveMinor = move)
+            CapitalPart.CASH -> SummaryLine("", moveMinor = move)
+            // «мне 95 000 ₽ · я 200 000 ₽»; the sign keeps the sums hideable (F-11).
+            CapitalPart.DEBTS -> {
+                val (toMe, byMe) = DebtMath.sideTotals(snap.openDebts, snap.today)
+                SummaryLine(
+                    if (toMe == 0L && byMe == 0L) "" else "мне ${Money.ofMinor(toMe).format()}$DOT" + "я ${Money.ofMinor(byMe).format()}",
+                    moveMinor = move
+                )
+            }
         }
     }
 

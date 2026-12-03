@@ -136,29 +136,44 @@ fun DangerButton(
     }
 }
 
-/** A big plate: an icon in a brass square, the title under it. */
+/**
+ * A big plate: an icon in a square, the title under it. [subtitle] — a quiet line under the title
+ * (F-64: «Мне должны» / «дал в долг»); [tint] and [iconTint] recolour the square (brass by default).
+ */
 @Composable
-fun TileButton(icon: ImageVector, title: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun TileButton(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    subtitle: String? = null,
+    tint: Color = Slitok.BrassTint,
+    iconTint: Color = Slitok.Brass2,
+    onClick: () -> Unit
+) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .pressScale()
-            .height(104.dp)
+            .then(if (subtitle == null) Modifier.height(104.dp) else Modifier.heightIn(min = 104.dp))
             .alpha(if (enabled) 1f else 0.45f)
             .clip(shape)
             .background(Brush.verticalGradient(listOf(Slitok.PanelTop, Slitok.Inset)))
             .border(1.dp, Slitok.Line, shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(14.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+        verticalArrangement = if (subtitle == null) Arrangement.SpaceBetween else Arrangement.spacedBy(14.dp)
     ) {
         Box(
-            Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Slitok.BrassTint),
+            Modifier.size(if (subtitle != null) 44.dp else 40.dp).clip(RoundedCornerShape(if (subtitle != null) 14.dp else 12.dp)).background(tint),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = Slitok.Brass2, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
         }
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Slitok.Fg, maxLines = 2)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Slitok.Fg, maxLines = 2)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Slitok.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
