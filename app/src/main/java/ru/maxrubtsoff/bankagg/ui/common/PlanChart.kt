@@ -127,13 +127,15 @@ fun PlanLineChart(view: DebtView, today: LocalDate, color: Color, modifier: Modi
 
         // The axis: the first month, today, the last month.
         val axisY = 136.dp.toPx()
-        fun text(s: String, at: Float, c: Color, right: Boolean = false) {
-            val m = measurer.measure(s, label)
-            drawText(m, c, Offset(if (right) at - m.size.width else at, axisY))
-        }
-        text(DebtText.monthShort(start), 0f, Slitok.Muted)
-        text("сегодня", (tx - 6.dp.toPx()).coerceIn(0f, size.width - 44.dp.toPx()), Slitok.Fg.copy(alpha = 0.7f))
-        text(DebtText.monthShort(end), size.width, Slitok.Muted, right = true)
+        val gap = 6.dp.toPx()
+        val first = measurer.measure(DebtText.monthShort(start), label)
+        val last = measurer.measure(DebtText.monthShort(end), label)
+        val now = measurer.measure("сегодня", label)
+        val nowX = (tx - 6.dp.toPx()).coerceIn(0f, size.width - now.size.width)
+        // «Сегодня» is always there; an edge label it would run into is left out.
+        if (nowX >= first.size.width + gap) drawText(first, Slitok.Muted, Offset(0f, axisY))
+        if (nowX + now.size.width + gap <= size.width - last.size.width) drawText(last, Slitok.Muted, Offset(size.width - last.size.width, axisY))
+        drawText(now, Slitok.Fg.copy(alpha = 0.7f), Offset(nowX, axisY))
     }
 }
 

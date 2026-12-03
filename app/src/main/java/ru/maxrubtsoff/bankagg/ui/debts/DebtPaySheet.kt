@@ -42,20 +42,22 @@ fun DebtPaySheet(
     onSave: (date: LocalDate, amount: Money, onResult: (DebtPaymentError?) -> Unit) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var amount by remember { mutableStateOf(moneyInput(editing?.amount ?: suggested)) }
+    val start = moneyInput(editing?.amount ?: suggested)
+    var amount by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(start, androidx.compose.ui.text.TextRange(0, start.length))) }
     var date by remember { mutableStateOf(editing?.date ?: today) }
     var picking by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<DebtPaymentError?>(null) }
-    val money = parseRubles(amount)
+    val money = parseRubles(amount.text)
 
     SlitokSheet(onDismiss, imeField = true) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(if (editing == null) "Отметить платёж" else "Платёж", style = MaterialTheme.typography.titleLarge, color = Slitok.Fg)
             MoneyText(caption, style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted)
         }
+        // As the other sheets with a field: it takes focus at once and the sheet keeps room for the keyboard.
         AmountField(
-            amount, { amount = it.take(14); error = null }, Modifier.fillMaxWidth().padding(top = 8.dp),
-            unit = "₽", label = "Сумма", placeholder = "0"
+            amount, { amount = it; error = null }, "₽", Modifier.fillMaxWidth().padding(top = 8.dp),
+            label = "Сумма", autoFocus = true, placeholder = "0"
         )
         if (error == DebtPaymentError.ABOVE_REMAINING) {
             Text("Больше, чем осталось вернуть", style = MaterialTheme.typography.bodySmall, color = Slitok.Coral, modifier = Modifier.padding(start = 4.dp))
@@ -64,7 +66,7 @@ fun DebtPaySheet(
         SelectRow(DebtText.fieldDate(date, today), "", onClick = { picking = true })
         BrassButton(
             onClick = { money?.let { m -> onSave(date, m) { e -> if (e == null) onDismiss() else error = e } } },
-            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             enabled = money != null && money.minor > 0
         ) { Text("Сохранить") }
     }
