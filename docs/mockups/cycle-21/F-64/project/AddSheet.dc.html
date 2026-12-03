@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Новый долг · сторона</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="slitok.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F0E}</style>
+</helmet>
+<div class="scr" style="height: 844px">
+  <div class="hdr"><span class="h-tab">Платежи</span></div>
+  <div class="tabs"><div class="tab">Кэшбэк</div><div class="tab">Подписки</div><div class="tab on">Долги</div></div>
+  <div class="actions"><div class="act-lead">4 долга</div><span class="plus"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></div>
+  <div class="panel mx" style="margin-top: 12px; height: 130px"></div>
+  <div class="mx" style="margin-top: 22px"><span class="cap">Мне должны</span></div>
+  <div class="mx" style="margin-top: 12px; height: 64px; border-bottom: 1px solid var(--line)"></div>
+  <div class="mx" style="height: 64px"></div>
+
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h2 class="sheet-title">Новый долг</h2>
+    <div style="display: flex; gap: 12px">
+      <button class="tile">
+        <span style="width: 44px; height: 44px; border-radius: 14px; background: var(--roseTint); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E58FB4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6 11l6 6 6-6M5 20h14"/></svg></span>
+        <span class="col" style="gap: 4px"><span class="s16" style="font-weight: 600">Мне должны</span><span class="s13 muted">дал в долг</span></span>
+      </button>
+      <button class="tile">
+        <span style="width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.06); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEF3F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V4M6 10l6-6 6 6M5 20h14"/></svg></span>
+        <span class="col" style="gap: 4px"><span class="s16" style="font-weight: 600">Я должен</span><span class="s13 muted">взял в долг</span></span>
+      </button>
+    </div>
+    <div style="height: 16px"></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

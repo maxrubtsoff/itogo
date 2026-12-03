@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карточка долга · линия</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="slitok.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F0E}</style>
+</helmet>
+<div class="scr" style="height: 1500px">
+  <div class="hdr" style="height: 72px; align-items: center">
+    <button class="icbtn" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="col" style="flex: 1; gap: 4px; min-width: 0">
+      <h1 class="h-deep">Саша, за ремонт</h1>
+      <span class="s12 muted">Мне должны · с 15 июля</span>
+    </div>
+    <button class="icbtn" aria-label="Ещё"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+  </div>
+
+  <div class="panel mx glow-rose" style="margin-top: 8px; padding: 20px; border-radius: 22px">
+    <div class="a-hero">77 000 ₽</div>
+    <div class="s14 muted" style="margin-top: 6px">вернули <span class="a-small" style="color: var(--fg)">43 000</span> из <span class="a-small" style="color: var(--fg)">120 000 ₽</span></div>
+    <div class="bar" style="margin-top: 16px; height: 6px; border-radius: 3px"><i style="width: 36%; background: var(--rose); border-radius: 3px"></i><span class="tick" style="left: 42%; top: -4px; height: 14px"></span></div>
+    <div class="row" style="gap: 8px; margin-top: 14px"><span class="dot" style="background: var(--coral)"></span><span class="s14">Отстаёт на 7 000 ₽ · просрочка 18 дней</span></div>
+    <div class="s12 muted" style="margin-top: 6px">Ещё 8 платежей · до 15 июня</div>
+  </div>
+
+  <div class="panel mx" style="margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+    <div class="col" style="flex: 1; gap: 3px">
+      <span class="s12 muted">15 ноября</span>
+      <span class="a-row">7 000 ₽</span>
+      <span class="s12 coral">из 10 000 · просрочен</span>
+    </div>
+    <button class="btn-brass sm">Отметить</button>
+  </div>
+
+  <!-- План и факт: накопленная линия -->
+  <div class="panel mx" style="margin-top: 12px; padding: 16px">
+    <div class="row" style="justify-content: space-between"><span class="s16" style="font-weight: 600">План и факт</span><span class="s12 muted">накоплено</span></div>
+    <div class="row" style="gap: 16px; margin-top: 10px">
+      <div class="col" style="gap: 2px"><span class="s12 muted">по плану</span><span class="a-small">50 000 ₽</span></div>
+      <div class="col" style="gap: 2px"><span class="s12 muted">вернули</span><span class="a-small" style="color: var(--rose)">43 000 ₽</span></div>
+    </div>
+    <svg width="326" height="150" viewBox="0 0 326 150" style="display: block; margin-top: 12px" role="img" aria-label="План против факта: отставание 7 000 ₽ с октября">
+      <line x1="0" y1="130" x2="326" y2="130" stroke="rgba(255,255,255,.08)"/>
+      <line x1="0" y1="70" x2="326" y2="70" stroke="rgba(255,255,255,.05)"/>
+      <line x1="0" y1="10" x2="326" y2="10" stroke="rgba(255,255,255,.05)"/>
+      <polygon points="40.2,110 42.9,110 42.9,120 40.2,120" fill="rgba(255,132,104,.22)"/>
+      <polygon points="94.7,90 122.4,90 122.4,80 138.4,80 138.4,87 126.8,87 126.8,95 94.7,95" fill="rgba(255,132,104,.22)"/>
+      <path d="M0,130 H12.5 V120 H40.2 V110 H67.9 V100 H94.7 V90 H122.4 V80 H149.2 V70 H176.8 V60 H204.5 V50 H229.5 V40 H257.2 V30 H284 V20 H311.7 V10 H326" fill="none" stroke="#56655F" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <path d="M0,130 H12.5 V120 H42.9 V110 H67 V100 H94.7 V95 H126.8 V87 H138.4" fill="none" stroke="#E58FB4" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="138.4" y1="4" x2="138.4" y2="130" stroke="#EEF3F0" stroke-opacity=".35"/>
+      <circle cx="138.4" cy="87" r="4" fill="#E58FB4" stroke="#0A0F0E" stroke-width="2"/>
+      <text x="0" y="146" font-family="Golos Text" font-size="10" fill="#8EA39B">июл</text>
+      <text x="122" y="146" font-family="Golos Text" font-size="10" fill="#F0C878">сегодня</text>
+      <text x="304" y="146" font-family="Golos Text" font-size="10" fill="#8EA39B">июн</text>
+    </svg>
+    <div class="row" style="gap: 14px; margin-top: 8px">
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 14px; height: 0; border-top: 2px solid var(--rose)"></span>вернули</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 14px; height: 0; border-top: 1.5px dashed var(--faint)"></span>план</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: rgba(255,132,104,.22)"></span>отставание</span>
+    </div>
+  </div>
+
+  <div class="mx" style="margin-top: 24px"><span class="s16" style="font-weight: 600">График</span></div>
+  <div class="mx" style="margin-top: 4px">
+    <div class="row" style="height: 44px; justify-content: space-between"><span class="s14 muted">Раньше · 2 платежа</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></div>
+    <div class="sep"></div>
+    <sc-for list="{{plan}}" as="p" hint-placeholder-count="5">
+      <div class="listrow" style="min-height: 56px; padding: 8px 0">
+        <span class="dot" style="{{p.dot}}"></span>
+        <div class="col" style="flex: 1; gap: 3px">
+          <span class="s16">{{p.date}}</span>
+          <span style="{{p.subStyle}}">{{p.sub}}</span>
+        </div>
+        <sc-if value="{{p.overdue}}" hint-placeholder-val="{{false}}"><span class="tag coral">просрочен</span></sc-if>
+        <span class="a-small" style="{{p.amtStyle}}">{{p.amt}}</span>
+      </div>
+      <div class="sep"></div>
+    </sc-for>
+    <div class="row" style="height: 44px; justify-content: space-between"><span class="s14 muted">Ещё 4 платежа</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <div class="mx" style="margin-top: 20px"><span class="s16" style="font-weight: 600">Платежи</span></div>
+  <div class="panel mx" style="margin-top: 10px; padding: 0 16px">
+    <sc-for list="{{paid}}" as="f" hint-placeholder-count="3">
+      <div class="row" style="height: 52px; justify-content: space-between; border-bottom: 1px solid var(--line)"><span class="s14">{{f.date}}</span><span class="a-small mint">{{f.amt}}</span></div>
+    </sc-for>
+    <div class="row" style="height: 44px; justify-content: space-between"><span class="s14 muted">Ещё 2</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ok = 'background:var(--mint)', late = 'background:var(--brass2)', fut = 'background:var(--faint)', over = 'background:var(--coral)';
+    const q = 'font-size:12px;color:var(--muted)';
+    const plan = [
+      { date: '15 сентября', sub: 'Оплачен', subStyle: q, dot: ok, amt: '10 000 ₽', amtStyle: 'color:var(--fg)', overdue: false },
+      { date: '15 октября', sub: 'Оплачен 20 ноября · на 36 дней позже', subStyle: 'font-size:12px;color:var(--brass2)', dot: late, amt: '10 000 ₽', amtStyle: 'color:var(--fg)', overdue: false },
+      { date: '15 ноября', sub: '3 000 из 10 000', subStyle: 'font-size:12px;color:var(--coral)', dot: over, amt: '10 000 ₽', amtStyle: 'color:var(--fg)', overdue: true },
+      { date: '15 декабря', sub: 'через 12 дней', subStyle: q, dot: fut, amt: '10 000 ₽', amtStyle: 'color:var(--muted)', overdue: false },
+      { date: '15 января', sub: '', subStyle: q, dot: fut, amt: '10 000 ₽', amtStyle: 'color:var(--muted)', overdue: false }
+    ];
+    const paid = [
+      { date: '20 ноября', amt: '+8 000 ₽' },
+      { date: '15 октября', amt: '+5 000 ₽' },
+      { date: '14 сентября', amt: '+10 000 ₽' }
+    ];
+    return { plan, paid };
+  }
+}
+</script>
+</body>
+</html>

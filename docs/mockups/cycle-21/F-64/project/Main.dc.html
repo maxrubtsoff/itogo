@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Долги · список A</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="slitok.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F0E}</style>
+</helmet>
+<div class="scr" style="height: 844px">
+  <div class="hdr"><h1 class="h-tab">Платежи</h1></div>
+  <div class="tabs"><div class="tab">Кэшбэк</div><div class="tab">Подписки</div><div class="tab on">Долги</div></div>
+
+  <div class="actions">
+    <div class="act-lead">4 долга</div>
+    <button class="sortbtn" aria-label="Сортировка"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>Ближайший</button>
+    <button class="plus" aria-label="Добавить долг"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+
+  <!-- Сводка двух сторон -->
+  <div class="panel mx" style="margin-top: 12px; padding: 16px 16px 14px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div class="col" style="gap: 4px">
+        <span class="s12 muted">Мне должны</span>
+        <span class="a-large">95 000 ₽</span>
+        <span class="s12 muted">ближайший 15 дек · 10 000</span>
+      </div>
+      <div class="col" style="gap: 4px; padding-left: 12px; border-left: 1px solid var(--line)">
+        <span class="s12 muted">Я должен</span>
+        <span class="a-large">200 000 ₽</span>
+        <span class="s12 muted">ближайший 5 дек · 12 500</span>
+      </div>
+    </div>
+    <div class="sep" style="margin: 14px 0 10px"></div>
+    <div class="row" style="justify-content: space-between"><span class="s13 muted">Итого</span><span class="a-small">−105 000 ₽</span></div>
+  </div>
+
+  <!-- Мне должны -->
+  <div class="mx" style="margin-top: 22px; display: flex; justify-content: space-between"><span class="cap">Мне должны</span><span class="cap">95 000 ₽</span></div>
+  <div class="mx">
+    <div class="listrow">
+      <div class="av" style="background: linear-gradient(135deg,#F2B27A,#D9825A)">СА</div>
+      <div class="col" style="flex: 1; min-width: 0; gap: 4px">
+        <div class="row" style="gap: 8px"><span class="s16" style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Саша, за ремонт</span><span class="tag coral">просрочен</span></div>
+        <span class="s13 coral">Просрочен 7 000 · 18 дней</span>
+        <div class="bar" style="margin-top: 4px"><i style="width: 36%; background: var(--rose)"></i><span class="tick" style="left: 42%"></span></div>
+      </div>
+      <div class="col" style="align-items: flex-end; gap: 2px"><span class="a-row">77 000 ₽</span><span class="a-small muted" style="font-size: 12px">из 120 000</span></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div class="listrow">
+      <div class="av" style="background: linear-gradient(135deg,#9FD8C4,#5DB59A)">ЛЕ</div>
+      <div class="col" style="flex: 1; min-width: 0; gap: 4px">
+        <span class="s16" style="font-weight: 500">Лена, билеты</span>
+        <span class="s13 muted">разом · до 20 дек</span>
+        <div class="bar" style="margin-top: 4px"><i style="width: 0%; background: var(--rose)"></i></div>
+      </div>
+      <div class="col" style="align-items: flex-end; gap: 2px"><span class="a-row">18 000 ₽</span><span class="a-small muted" style="font-size: 12px">из 18 000</span></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+  </div>
+
+  <!-- Я должен -->
+  <div class="mx" style="margin-top: 14px; display: flex; justify-content: space-between"><span class="cap">Я должен</span><span class="cap">200 000 ₽</span></div>
+  <div class="mx">
+    <div class="listrow">
+      <div class="av" style="background: linear-gradient(135deg,#B9A8FF,#8A74E8)">БР</div>
+      <div class="col" style="flex: 1; min-width: 0; gap: 4px">
+        <span class="s16" style="font-weight: 500">Брат, на машину</span>
+        <span class="s13 muted">5 дек · 12 500</span>
+        <div class="bar" style="margin-top: 4px"><i style="width: 33%; background: var(--rose)"></i><span class="tick" style="left: 33%"></span></div>
+      </div>
+      <div class="col" style="align-items: flex-end; gap: 2px"><span class="a-row">200 000 ₽</span><span class="a-small muted" style="font-size: 12px">из 300 000</span></div>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+  </div>
+
+  <div class="mx" style="margin-top: 6px">
+    <div class="sep"></div>
+    <div class="row" style="height: 52px; justify-content: space-between"><span class="s14 muted">Погашенные · 2</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  </div>
+
+  <nav class="navbar" aria-label="Разделы">
+    <div class="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Обзор</div>
+    <div class="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>Капитал</div>
+    <div class="nav on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Платежи</div>
+    <div class="nav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Настройки</div>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
