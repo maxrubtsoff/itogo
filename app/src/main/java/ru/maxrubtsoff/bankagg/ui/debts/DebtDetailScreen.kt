@@ -203,6 +203,7 @@ private fun NextPanel(v: DebtView, today: LocalDate, onMark: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanAndFact(v: DebtView, today: LocalDate) {
     val hide = LocalAmountsHidden.current
@@ -218,9 +219,9 @@ private fun PlanAndFact(v: DebtView, today: LocalDate) {
             }
             if (chart is DebtChart.Grid && row != null) {
                 val (lead, rest) = DebtText.caption(row, today, hide, v.debt.side)
-                Row(Modifier.padding(top = 10.dp).heightIn(min = 18.dp)) {
+                FlowRow(Modifier.padding(top = 10.dp).heightIn(min = 18.dp)) {
                     MoneyText(lead, style = MaterialTheme.typography.bodyMedium, color = Slitok.Brass2, maxLines = 1)
-                    MoneyText(rest, style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, maxLines = 1)
+                    MoneyText(rest, style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, maxLines = 2)
                 }
             }
             when (chart) {

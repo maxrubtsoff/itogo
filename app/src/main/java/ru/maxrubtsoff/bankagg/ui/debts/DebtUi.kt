@@ -70,9 +70,9 @@ fun DebtRow(v: DebtView, today: LocalDate, onClick: () -> Unit) {
             }
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            MoneyText(v.remainingTotal.format(), style = Amounts.Row, maxLines = 1, softWrap = false)
+            MoneyText(DebtText.whole(v.remainingTotal).format(), style = Amounts.Row, maxLines = 1, softWrap = false)
             MoneyText(
-                "из " + if (hide) v.totalToRepay.format() else DebtText.plain(v.totalToRepay),
+                "из " + DebtText.whole(v.totalToRepay).let { if (hide) it.format() else DebtText.plain(it) },
                 style = Amounts.Small, color = Slitok.Muted, maxLines = 1, softWrap = false
             )
         }

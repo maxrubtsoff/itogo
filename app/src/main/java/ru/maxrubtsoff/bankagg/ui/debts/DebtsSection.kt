@@ -169,7 +169,7 @@ private fun SidesPanel(toMe: DebtSideSummary, byMe: DebtSideSummary) {
             val net = toMe.remainingTotal.minor - byMe.remainingTotal.minor
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Итого", style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, modifier = Modifier.weight(1f))
-                MoneyText(signedRub(net), style = Amounts.Small, color = if (net > 0) Slitok.Mint else Slitok.Fg)
+                MoneyText(signedRub(DebtText.whole(ru.maxrubtsoff.bankagg.domain.model.Money.ofMinor(net)).minor), style = Amounts.Small, color = if (net > 0) Slitok.Mint else Slitok.Fg)
             }
         }
     }
@@ -180,7 +180,7 @@ private fun SideHalf(s: DebtSideSummary, hide: Boolean, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(DebtText.side(s.side), style = MaterialTheme.typography.bodySmall, color = Slitok.Muted)
         if (s.open.isEmpty()) Text("—", style = Amounts.Large, color = Slitok.Muted)
-        else MoneyText(s.remainingTotal.format(), style = Amounts.Large)
+        else MoneyText(DebtText.whole(s.remainingTotal).format(), style = Amounts.Large)
         DebtText.nearest(s, hide)?.let { MoneyText(it, style = MaterialTheme.typography.bodySmall, color = Slitok.Muted) }
     }
 }
@@ -190,7 +190,7 @@ private fun SideGroup(s: DebtSideSummary, modifier: Modifier, today: LocalDate, 
     Column(modifier) {
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(DebtText.side(s.side).uppercase(), style = MaterialTheme.typography.labelSmall, color = Slitok.Muted, modifier = Modifier.weight(1f))
-            MoneyText(s.remainingTotal.format(), style = MaterialTheme.typography.labelSmall, color = Slitok.Muted)
+            MoneyText(DebtText.whole(s.remainingTotal).format(), style = MaterialTheme.typography.labelSmall, color = Slitok.Muted)
         }
         s.open.forEachIndexed { i, v ->
             if (i > 0) HorizontalDivider(color = Slitok.Line)

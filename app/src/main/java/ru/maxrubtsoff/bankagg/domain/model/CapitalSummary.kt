@@ -51,7 +51,7 @@ object CapitalSummary {
             CapitalPart.DEBTS -> {
                 val (toMe, byMe) = DebtMath.sideTotals(snap.openDebts, snap.today)
                 SummaryLine(
-                    if (toMe == 0L && byMe == 0L) "" else "мне ${Money.ofMinor(toMe).format()}$DOT" + "я ${Money.ofMinor(byMe).format()}",
+                    if (toMe == 0L && byMe == 0L) "" else "мне ${DebtText.whole(Money.ofMinor(toMe)).format()}$DOT" + "я ${DebtText.whole(Money.ofMinor(byMe)).format()}",
                     moveMinor = move
                 )
             }

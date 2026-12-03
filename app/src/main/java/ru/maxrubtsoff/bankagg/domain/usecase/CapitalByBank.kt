@@ -61,7 +61,9 @@ object CapitalByBank {
             )
         }.filter { it.valueMinor != 0L }.sortedByDescending { it.valueMinor }
 
-        val rest = snap.totalMinor - banks.sumOf { it.valueMinor }
+        // Debts are not in any bank: the cut is of the assets, the debts stay outside it (F-64).
+        val debtsMinor = snap.parts.firstOrNull { it.part == CapitalPart.DEBTS && it.included }?.valueMinor ?: 0L
+        val rest = snap.totalMinor - debtsMinor - banks.sumOf { it.valueMinor }
         val all: List<BankSlice> = if (rest != 0L) {
             val cashMinor = snap.parts.firstOrNull { it.part == CapitalPart.CASH && it.included }?.valueMinor ?: 0L
             val currencyMinor = (rest - cashMinor).coerceAtLeast(0L)
@@ -70,7 +72,7 @@ object CapitalByBank {
                 valueMinor = rest,
                 share = 0f,
                 restCurrencyMinor = currencyMinor,
-                restCashMinor = cashMinor.coerceIn(0L, rest)
+                restCashMinor = cashMinor.coerceIn(0L, maxOf(0L, rest))
             )
         } else banks
         val positive = all.sumOf { maxOf(0L, it.valueMinor) }

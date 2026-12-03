@@ -29,6 +29,9 @@ object DebtText {
 
     fun plain(m: Money): String = m.formatNumber()
 
+    /** Whole rubles for the compact places (a list row, the summary, hints): kopecks only on the card and the plan. */
+    fun whole(m: Money): Money = Money.ofMinor(Math.floorDiv(m.minor + 50, 100L) * 100)
+
     /** A sum without the sign; while amounts are hidden it keeps the ₽ so the screen turns it into dust. */
     private fun p(m: Money, hide: Boolean): String = if (hide) m.format() else m.formatNumber()
 
@@ -44,18 +47,18 @@ object DebtText {
     fun listSub(v: DebtView, today: LocalDate, hide: Boolean = false): DebtLine = when {
         v.state == DebtState.REPAID -> DebtLine("погашен", DebtTone.MUTED)
         v.state == DebtState.CLOSED -> DebtLine("закрыт ${v.debt.closedAt?.let { short(it) }.orEmpty()}".trim(), DebtTone.MUTED)
-        v.state == DebtState.OVERDUE -> DebtLine("Просрочен ${p(v.overdue, hide)} · ${RuPlural.days(v.daysOverdue)}", DebtTone.CORAL)
+        v.state == DebtState.OVERDUE -> DebtLine("Просрочен ${p(whole(v.overdue), hide)} · ${RuPlural.days(v.daysOverdue)}", DebtTone.CORAL)
         v.debt.period == RepayPeriod.ONCE -> DebtLine("разом · до ${v.debt.endDate?.let { short(it) }.orEmpty()}", DebtTone.MUTED)
         v.debt.period == RepayPeriod.FREE ->
             DebtLine(listOfNotNull("без графика", v.debt.endDate?.let { "до ${short(it)}" }).joinToString(" · "), DebtTone.MUTED)
-        v.next != null -> DebtLine("${short(v.next.planned.date)} · ${p(v.next.planned.amount - v.next.covered, hide)}", DebtTone.MUTED)
+        v.next != null -> DebtLine("${short(v.next.planned.date)} · ${p(whole(v.next.planned.amount - v.next.covered), hide)}", DebtTone.MUTED)
         else -> DebtLine("", DebtTone.MUTED)
     }
 
     /** «ближайший 15 дек · 10 000» over the open debts of a side; null when none has a plan. */
     fun nearest(s: DebtSideSummary, hide: Boolean = false): String? {
         val next = s.open.mapNotNull { it.next }.minByOrNull { it.planned.date } ?: return null
-        return "ближайший ${short(next.planned.date)} · ${p(next.planned.amount - next.covered, hide)}"
+        return "ближайший ${short(next.planned.date)} · ${p(whole(next.planned.amount - next.covered), hide)}"
     }
 
     /** The status under the bar of the card. */

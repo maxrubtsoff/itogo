@@ -78,4 +78,17 @@ class CapitalByBankTest {
         assertFalse(s.first { it.key == "a" }.hasCashback)
         assertTrue(s.first { it.key == "b" }.hasCashback)
     }
+
+    /** F-64: a debt bigger than everything else makes the total negative; the cut by bank must not break on it. */
+    @Test fun debtsBeyondAssets_doNotBreakTheCut() {
+        val debt = debt(principalMinor = 5_000_000L, side = ru.maxrubtsoff.bankagg.domain.model.DebtSide.I_OWE, start = today.minusDays(5), end = today.plusMonths(3))
+        val sn = CapitalCalculator.compute(
+            listOf(acc("1", a, 100), acc("2", b, 300)), emptyList(), emptyList(), emptyList(), CashBalance(Money.ofMinor(4000L), 1L),
+            CapitalPart.entries.toSet(), today, debts = listOf(debt)
+        )
+        assertTrue(sn.totalMinor < 0)
+        val s = CapitalByBank.slice(sn, emptyList(), emptyList())
+        assertEquals(sn.totalMinor + 5_000_000L, s.sumOf { it.valueMinor })
+        assertTrue(s.all { it.share >= 0f })
+    }
 }
