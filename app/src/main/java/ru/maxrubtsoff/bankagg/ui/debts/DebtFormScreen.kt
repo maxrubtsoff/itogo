@@ -162,7 +162,7 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
     val valid = errors.isEmpty() && loaded
     val canTry = loaded && errors.all { it == DebtDraftError.PAYMENT_TOO_SMALL || it == DebtDraftError.TOO_MANY_PAYMENTS }
     // The payment counted from the last date: the first row of the schedule that date makes.
-    val derivedPayment = if (lead == Lead.DATE) remember(draft) { draft.paymentFromEnd()?.let { moneyInput(it) }.orEmpty() } else ""
+    val derivedPayment = if (lead == Lead.DATE) remember(draft) { draft.paymentFromEnd()?.let { moneyInput(it).replace('.', ',') }.orEmpty() } else ""
     val resolvedEnd = draft.resolvedEnd()
     val plan = remember(draft) { vm.preview(draft) }
     val pastRows = if (id == null) plan.filter { !it.date.isAfter(today) } else emptyList()
@@ -216,13 +216,13 @@ fun DebtFormScreen(vm: DebtsViewModel, id: String?, newSide: DebtSide?, onBack: 
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(Modifier.weight(1f)) {
                                 Labeled("Первый платёж") {
-                                    SelectRow((first ?: DebtMath.defaultFirst(start, period)).let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.FIRST })
+                                    SelectRow((first ?: DebtMath.defaultFirst(start, period)).let { DebtText.shortYear(it) }, "Выбрать", onClick = { picking = Picking.FIRST })
                                 }
                             }
                             Column(Modifier.weight(1f)) {
                                 Labeled("Последний платёж") {
-                                    if (lead == Lead.PAY) SelectRow(resolvedEnd?.let { DebtText.date(it, today) } ?: "—", "—", onClick = { picking = Picking.END }, derived = true)
-                                    else SelectRow(end?.let { DebtText.date(it, today) }, "Выбрать", onClick = { picking = Picking.END })
+                                    if (lead == Lead.PAY) SelectRow(resolvedEnd?.let { DebtText.shortYear(it) } ?: "—", "—", onClick = { picking = Picking.END }, derived = true)
+                                    else SelectRow(end?.let { DebtText.shortYear(it) }, "Выбрать", onClick = { picking = Picking.END })
                                 }
                             }
                         }

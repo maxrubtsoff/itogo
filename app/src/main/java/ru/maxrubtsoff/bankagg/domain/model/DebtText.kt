@@ -27,6 +27,9 @@ object DebtText {
     /** «15 дек». */
     fun short(d: LocalDate): String = "${d.dayOfMonth} ${SHORT_MONTHS[d.monthValue - 1]}"
 
+    /** «17 фев 2036»: a date with the year that fits a half-width field without an ellipsis. */
+    fun shortYear(d: LocalDate): String = "${short(d)} ${d.year}"
+
     fun plain(m: Money): String = m.formatNumber()
 
     /** Whole rubles for the compact places (a list row, the summary, hints): kopecks only on the card and the plan. */
