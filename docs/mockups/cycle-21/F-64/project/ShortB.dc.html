@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Адаптивный график</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="slitok.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Unbounded:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F0E}</style>
+</helmet>
+<div class="scr" style="height: 1000px; color: #EEF3F0; font-family: 'Golos Text', sans-serif">
+  <div class="hdr" style="height: 72px">
+    <button class="icbtn" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="col" style="flex: 1; gap: 4px; min-width: 0">
+      <h1 class="h-deep">{{d.title}}</h1>
+      <span class="s12 muted">{{d.sub}}</span>
+    </div>
+    <button class="icbtn" aria-label="Ещё"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+  </div>
+
+  <div class="panel mx glow-rose" style="margin-top: 8px; padding: 20px; border-radius: 22px">
+    <div class="a-hero">{{d.amt}}</div>
+    <div class="s14 muted" style="margin-top: 6px">{{d.paid}}</div>
+    <div class="bar" style="margin-top: 16px; height: 6px; border-radius: 3px"><i style="width: {{d.bar}}%; background: var(--rose); border-radius: 3px"></i><span class="tick" style="left: {{d.tick}}%; top: -4px; height: 14px"></span></div>
+    <div class="row" style="gap: 8px; margin-top: 14px"><span class="dot" style="background: var(--coral)"></span><span class="s14">{{d.status}}</span></div>
+    <div class="s12 muted" style="margin-top: 6px">{{d.left}}</div>
+  </div>
+
+  <div class="panel mx" style="margin-top: 12px; padding: 16px">
+    <div class="row" style="justify-content: space-between"><span class="s16" style="font-weight: 600">План и факт</span><span class="s12 muted">{{d.meta}}</span></div>
+    <div class="s13" style="margin-top: 10px; min-height: 18px"><span class="brass2">{{d.capLead}}</span><span class="muted">{{d.capRest}}</span></div>
+
+    <sc-if value="{{isShort}}" hint-placeholder-val="{{true}}">
+      <div class="row" style="gap: 16px; margin-top: 10px">
+        <div class="col" style="gap: 2px"><span class="s12 muted">по плану</span><span class="a-small">50 000 ₽</span></div>
+        <div class="col" style="gap: 2px"><span class="s12 muted">вернули</span><span class="a-small" style="color: var(--rose)">43 000 ₽</span></div>
+      </div>
+      <svg width="326" height="150" viewBox="0 0 326 150" style="display: block; margin-top: 12px" role="img" aria-label="План против факта: отставание 7 000 ₽">
+        <line x1="0" y1="130" x2="326" y2="130" stroke="rgba(255,255,255,.08)"/>
+        <line x1="0" y1="70" x2="326" y2="70" stroke="rgba(255,255,255,.05)"/>
+        <line x1="0" y1="10" x2="326" y2="10" stroke="rgba(255,255,255,.05)"/>
+        <polygon points="40.2,110 42.9,110 42.9,120 40.2,120" fill="rgba(255,132,104,.22)"/>
+        <polygon points="94.7,90 122.4,90 122.4,80 138.4,80 138.4,87 126.8,87 126.8,95 94.7,95" fill="rgba(255,132,104,.22)"/>
+        <path d="M0,130 H12.5 V120 H40.2 V110 H67.9 V100 H94.7 V90 H122.4 V80 H149.2 V70 H176.8 V60 H204.5 V50 H229.5 V40 H257.2 V30 H284 V20 H311.7 V10 H326" fill="none" stroke="#56655F" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M0,130 H12.5 V120 H42.9 V110 H67 V100 H94.7 V95 H126.8 V87 H138.4" fill="none" stroke="#E58FB4" stroke-width="2.2" stroke-linejoin="round"/>
+        <line x1="122.4" y1="4" x2="122.4" y2="130" stroke="#F0C878" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="122.4" cy="80" r="4" fill="none" stroke="#F0C878" stroke-width="2"/>
+        <line x1="138.4" y1="4" x2="138.4" y2="130" stroke="#EEF3F0" stroke-opacity=".35"/>
+        <circle cx="138.4" cy="87" r="4" fill="#E58FB4" stroke="#0A0F0E" stroke-width="2"/>
+        <text x="0" y="146" font-family="Golos Text" font-size="10" fill="#8EA39B">июл</text>
+        <text x="132" y="146" font-family="Golos Text" font-size="10" fill="#EEF3F0" fill-opacity=".7">сегодня</text>
+        <text x="304" y="146" font-family="Golos Text" font-size="10" fill="#8EA39B">июн</text>
+      </svg>
+    </sc-if>
+
+    <sc-if value="{{isGrid}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{hasFolded}}" hint-placeholder-val="{{false}}">
+        <div class="row" style="height: 44px; justify-content: space-between; border-bottom: 1px solid var(--line); margin-top: 6px">
+          <span class="row s14" style="gap: 8px"><span class="dot" style="background: var(--mint)"></span>{{d.folded}}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8EA39B" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </sc-if>
+      <div class="col" style="gap: {{gap}}px; margin-top: 10px">
+        <sc-if value="{{hasHead}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; gap: {{gap}}px; padding-left: {{headPad}}px">
+            <sc-for list="{{d.head}}" as="l" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-size: 10px; color: var(--muted)">{{l}}</span></sc-for>
+          </div>
+        </sc-if>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+          <div style="display: flex; gap: {{gap}}px; align-items: center">
+            <span style="{{r.labStyle}}">{{r.label}}</span>
+            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><span style="{{c.style}}">{{c.txt}}</span></sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <div class="row" style="gap: 12px; margin-top: 16px; flex-wrap: wrap">
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: var(--rose)"></span>оплачен</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: var(--rose); box-shadow: inset 0 0 0 2px var(--brass2)"></span>позже</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--coral); background: linear-gradient(0deg, rgba(229,143,180,.9) 50%, rgba(255,132,104,.14) 50%); box-sizing: border-box"></span>частично</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--coral); background: rgba(255,132,104,.14); box-sizing: border-box"></span>просрочен</span>
+      <span class="row s12 muted" style="gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1px dashed var(--faint); box-sizing: border-box"></span>впереди</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["short","month","week","day","year"],"default":"short"},"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kind = this.props.kind ?? 'short';
+    // one cell = one payment; state: ok | late | part | over | next | fut | none
+    const cell = (s, h, txt, sel) => {
+      let css = `flex:1;min-width:0;height:${h}px;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:Golos Text,sans-serif;`;
+      if (s === 'ok') css += 'background:rgba(229,143,180,.9);color:rgba(20,18,14,.7)';
+      else if (s === 'late') css += 'background:rgba(229,143,180,.9);box-shadow:inset 0 0 0 2px var(--brass2);color:rgba(20,18,14,.7)';
+      else if (s === 'part') css += 'border:1.5px solid var(--coral);background:linear-gradient(0deg,rgba(229,143,180,.9) 50%,rgba(255,132,104,.14) 50%);color:#EEF3F0';
+      else if (s === 'over') css += 'border:1.5px solid var(--coral);background:rgba(255,132,104,.14);color:var(--coral)';
+      else if (s === 'next') css += 'border:1.5px solid var(--fg);color:#EEF3F0';
+      else if (s === 'none') css += 'visibility:hidden';
+      else css += 'border:1px dashed rgba(86,101,95,.85);color:var(--muted)';
+      if (sel) css += ';outline:2px solid var(--brass2);outline-offset:2px';
+      return { style: css, txt: txt ?? '' };
+    };
+    const lab = (t, hot) => ({ label: t, labStyle: `width:46px;flex:none;font-size:11px;font-family:Unbounded,sans-serif;color:${hot ? 'var(--brass2)' : 'var(--muted)'}` });
+
+    const D = {
+      short: { title: 'Саша, за ремонт', sub: 'Мне должны · с 15 июля', amt: '77 000 ₽', paid: 'вернули 43 000 из 120 000 ₽', bar: 36, tick: 42,
+        status: 'Отстаёт на 7 000 ₽ · просрочка 18 дней', left: 'Ещё 8 платежей · до 15 июня', meta: '12 платежей',
+        capLead: '15 ноября', capRest: ' · 10 000 ₽ · пришло 3 000 · просрочен' },
+      month: { title: 'Родителям, на квартиру', sub: 'Я должен · с января 2026', amt: '800 000 ₽', paid: 'вернул 400 000 из 1 200 000 ₽', bar: 33.3, tick: 34.2,
+        status: 'Отстаю на 10 000 ₽ · просрочка 24 дня', left: 'Ещё 80 платежей · до 10 декабря 2035', meta: '120 платежей · по месяцам',
+        capLead: '10 мая 2029', capRest: ' · 10 000 ₽ · не пришло · просрочен', head: ['я','ф','м','а','м','и','и','а','с','о','н','д'] },
+      week: { title: 'Брату, за ноутбук', sub: 'Я должен · с января 2028', amt: '31 500 ₽', paid: 'вернул 72 500 из 104 000 ₽', bar: 69.7, tick: 70.2,
+        status: 'Отстаю на 500 ₽ · просрочка 5 дней', left: 'Ещё 32 платежа · до 30 декабря 2029', meta: '104 платежа · по неделям',
+        capLead: '21 мая', capRest: ' · 1 000 ₽ · пришло 500 · просрочен' },
+      day: { title: 'Соседу, за ремонт машины', sub: 'Я должен · с 1 апреля', amt: '14 000 ₽', paid: 'вернул 31 000 из 45 000 ₽', bar: 68.9, tick: 70,
+        status: 'Отстаю на 500 ₽ · просрочка 1 день', left: 'Ещё 28 платежей · до 29 июня', meta: '90 платежей · каждый день',
+        capLead: '2 июня', capRest: ' · 500 ₽ · не пришло · просрочен', folded: 'Апрель · 15 000 из 15 000', head: ['пн','вт','ср','чт','пт','сб','вс'] },
+      year: { title: 'Брату, доля в даче', sub: 'Я должен · с 2010', amt: '570 000 ₽', paid: 'вернул 930 000 из 1 500 000 ₽', bar: 62, tick: 63.3,
+        status: 'Отстаю на 20 000 ₽ · просрочка 184 дня', left: 'Ещё 12 платежей · до 1 декабря 2039', meta: '30 платежей · раз в год',
+        capLead: '1 декабря 2028', capRest: ' · 50 000 ₽ · пришло 30 000 · просрочен' }
+    }[kind];
+
+    let rows = [], gap = 3;
+    if (kind === 'month') {
+      // Jan 2026 … Dec 2035; i 14 and 39 late, 40 overdue, 41 next
+      for (let r = 0; r < 10; r++) {
+        const cells = [];
+        for (let m = 0; m < 12; m++) {
+          const i = r * 12 + m;
+          const s = (i === 14 || i === 39) ? 'late' : i === 40 ? 'over' : i < 40 ? 'ok' : i === 41 ? 'next' : 'fut';
+          cells.push(cell(s, 22, '', i === 40));
+        }
+        rows.push(Object.assign(lab(String(2026 + r), r === 3), { cells }));
+      }
+    } else if (kind === 'week') {
+      const q = ['I', 'II', 'III', 'IV'];
+      for (let r = 0; r < 8; r++) {
+        const cells = [];
+        for (let w = 0; w < 13; w++) {
+          const i = r * 13 + w;
+          const s = (i === 30 || i === 71) ? 'late' : i === 72 ? 'part' : i < 72 ? 'ok' : i === 73 ? 'next' : 'fut';
+          cells.push(cell(s, 22, '', i === 72));
+        }
+        rows.push(Object.assign(lab(`${q[r % 4]} ’${r < 4 ? 28 : 29}`, r === 5), { cells }));
+      }
+    } else if (kind === 'day') {
+      gap = 4;
+      // weeks Mon 30 Apr … Sun 1 Jul 2029; day index from 1 Apr: May 1 = 30
+      const start = new Date(2029, 3, 30);
+      for (let r = 0; r < 9; r++) {
+        const cells = [];
+        let label = '';
+        for (let k = 0; k < 7; k++) {
+          const dt = new Date(start.getTime() + (r * 7 + k) * 86400000);
+          const i = Math.round((dt - new Date(2029, 3, 1)) / 86400000);
+          const inRange = i >= 30 && i <= 89;
+          const s = !inRange ? 'none' : i === 41 ? 'late' : i === 62 ? 'over' : i < 62 ? 'ok' : i === 63 ? 'next' : 'fut';
+          if (inRange && dt.getDate() === 1) label = dt.getMonth() === 4 ? 'май' : 'июн';
+          cells.push(cell(s, 32, inRange ? String(dt.getDate()) : '', i === 62));
+        }
+        if (r === 0) label = 'май';
+        rows.push(Object.assign(lab(label, label === 'июн'), { cells }));
+      }
+    } else if (kind === 'year') {
+      gap = 4;
+      for (let r = 0; r < 3; r++) {
+        const cells = [];
+        for (let y = 0; y < 10; y++) {
+          const i = r * 10 + y, yr = 2010 + i;
+          const s = yr === 2015 ? 'late' : yr === 2028 ? 'part' : yr < 2028 ? 'ok' : yr === 2029 ? 'next' : 'fut';
+          cells.push(cell(s, 30, String(yr).slice(2), yr === 2028));
+        }
+        rows.push(Object.assign(lab(`${2010 + r * 10}-е`, r === 1), { cells }));
+      }
+    }
+    return {
+      d: D, rows, gap, headPad: 46 + gap,
+      isShort: kind === 'short', isGrid: kind !== 'short',
+      hasHead: !!D.head, hasFolded: !!D.folded
+    };
+  }
+}
+</script>
+</body>
+</html>
