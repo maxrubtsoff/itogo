@@ -111,4 +111,15 @@ class DebtCapitalTest {
         assertEquals(listOf("c", "r"), b.owedToMe.archive.map { it.debt.id })
         assertEquals(DebtState.CLOSED, b.owedToMe.archive[0].state)
     }
+
+    /** A debt entered today but dated later is owed already: it is in the capital from the day it was entered. */
+    @Test fun futureDated_countsFromTheDayItWasEntered() {
+        val entered = d(3, 1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val late = debt(principalMinor = 400_000L, side = DebtSide.I_OWE, start = d(3, 4), end = d(8, 4)).copy(createdAt = entered)
+        assertEquals(0L, DebtMath.capitalValue(listOf(late), d(2, 28)))
+        assertEquals(-400_000L, DebtMath.capitalValue(listOf(late), d(3, 1)))
+        val snap = CapitalCalculator.compute(emptyList(), emptyList(), emptyList(), emptyList(), null, setOf(CapitalPart.DEBTS), d(3, 1), debts = listOf(late))
+        assertEquals(-400_000L, snap.totalMinor)
+        assertTrue(snap.part(CapitalPart.DEBTS).hasData)
+    }
 }

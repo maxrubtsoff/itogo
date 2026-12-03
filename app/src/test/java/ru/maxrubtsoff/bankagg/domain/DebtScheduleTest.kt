@@ -30,7 +30,7 @@ internal fun debt(
 ) = Debt(
     id = id, side = side, title = title, counterparty = null, principal = Money.ofMinor(principalMinor),
     startDate = start, firstPaymentDate = first, endDate = end, period = period,
-    terms = DebtTerms(method, rateBp, total?.let { Money.ofMinor(it) }), closedAt = closedAt, createdAt = 1L, payments = payments
+    terms = DebtTerms(method, rateBp, total?.let { Money.ofMinor(it) }), closedAt = closedAt, createdAt = start.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), payments = payments
 )
 
 class DebtScheduleTest {

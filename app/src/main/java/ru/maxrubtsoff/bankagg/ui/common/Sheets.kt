@@ -61,7 +61,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
@@ -122,16 +121,6 @@ fun SlitokSheet(onDismiss: () -> Unit, scroll: Boolean = true, imeField: Boolean
     }
 }
 
-/** The height of the navigation (gesture) bar as the host activity's window sees it; 0 when unknown. */
-@Composable
-private fun activityNavigationBarPx(): Int {
-    var ctx = LocalContext.current
-    while (ctx is android.content.ContextWrapper && ctx !is android.app.Activity) ctx = ctx.baseContext
-    val decor = (ctx as? android.app.Activity)?.window?.decorView ?: return 0
-    val insets = androidx.core.view.ViewCompat.getRootWindowInsets(decor) ?: return 0
-    return insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom
-}
-
 /** The keyboard's height the last time a sheet had one; 0 until the first one, when a usual numeric keyboard stands in. */
 private var lastImePx = 0
 private val DefaultIme = 280.dp
@@ -160,13 +149,11 @@ private class ImeSeen {
  * fit. Once the keyboard starts to go, the room goes with it — no empty tail.
  */
 @Composable
-private fun ImeReserve() {
+private fun ImeReserve(navBarPx: Int) {
     val ime = WindowInsets.ime
     val bars = WindowInsets.navigationBars
     val fallback = with(LocalDensity.current) { DefaultIme.roundToPx() }
-    // The dialog's own window may report no navigation bar (a sheet with a tall form ended under the
-    // gesture bar, F-64): the activity under it knows it, and the room is never less than that.
-    val activityBars = activityNavigationBarPx()
+
     val seen = remember { ImeSeen() }
     DisposableEffect(seen) { onDispose { seen.commit() } }
     // The keyboard never came (the fields don't take focus): let the room go (B-110).
@@ -183,7 +170,7 @@ private fun ImeReserve() {
                 seen.commit()
             }
             val held = if (lastImePx > 0) lastImePx else fallback
-            val height = ImeRoom.height(held, now, maxOf(bars.getBottom(this), activityBars), seen.leaving, seen.released)
+            val height = ImeRoom.height(held, now, maxOf(bars.getBottom(this), navBarPx), seen.leaving, seen.released)
             val placeable = measurable.measure(constraints)
             layout(placeable.width, height) {}
         }
@@ -217,6 +204,9 @@ private fun ImeSheet(onDismiss: () -> Unit, scroll: Boolean, content: @Composabl
     // The status bar's height comes from the activity's window: inside the dialog it can arrive as 0 (B-76).
     val density = LocalDensity.current
     val topInset = with(density) { WindowInsets.statusBars.getTop(density).toDp() } + 8.dp
+    // The same for the gesture bar: inside the dialog it can arrive as 0 and the button of a tall sheet
+    // ends under it, so it is read here, in the activity's window, and given to the room (F-64).
+    val navBarPx = WindowInsets.navigationBars.getBottom(density)
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         ClearSystemBars(dim = 0f, imeInRoom = true)
         LaunchedEffect(Unit) { progress.animateTo(1f, Motion.tween(Motion.NORMAL)) }
@@ -272,7 +262,7 @@ private fun ImeSheet(onDismiss: () -> Unit, scroll: Boolean, content: @Composabl
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     content = content
                 )
-                ImeReserve()
+                ImeReserve(navBarPx)
                 Spacer(Modifier.height(12.dp))
             }
         }

@@ -42,6 +42,8 @@ import ru.maxrubtsoff.bankagg.domain.model.DebtText
 import ru.maxrubtsoff.bankagg.domain.model.RuPlural
 import ru.maxrubtsoff.bankagg.domain.model.SortOrder
 import ru.maxrubtsoff.bankagg.ui.capital.signedRub
+import androidx.compose.ui.unit.sp
+import ru.maxrubtsoff.bankagg.ui.common.AmountText
 import ru.maxrubtsoff.bankagg.ui.common.BrassButton
 import ru.maxrubtsoff.bankagg.ui.common.LocalAmountsHidden
 import ru.maxrubtsoff.bankagg.ui.common.MoneyText
@@ -180,7 +182,7 @@ private fun SideHalf(s: DebtSideSummary, hide: Boolean, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(DebtText.side(s.side), style = MaterialTheme.typography.bodySmall, color = Slitok.Muted)
         if (s.open.isEmpty()) Text("—", style = Amounts.Large, color = Slitok.Muted)
-        else MoneyText(DebtText.whole(s.remainingTotal).format(), style = Amounts.Large)
+        else AmountText(DebtText.whole(s.remainingTotal).format(), style = Amounts.Large, minSize = 12.sp)
         DebtText.nearest(s, hide)?.let { MoneyText(it, style = MaterialTheme.typography.bodySmall, color = Slitok.Muted) }
     }
 }

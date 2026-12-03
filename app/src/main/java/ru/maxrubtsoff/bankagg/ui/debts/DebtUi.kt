@@ -26,6 +26,8 @@ import ru.maxrubtsoff.bankagg.domain.model.DebtState
 import ru.maxrubtsoff.bankagg.domain.model.DebtText
 import ru.maxrubtsoff.bankagg.domain.model.DebtTone
 import ru.maxrubtsoff.bankagg.domain.model.DebtView
+import androidx.compose.ui.unit.sp
+import ru.maxrubtsoff.bankagg.ui.common.AmountText
 import ru.maxrubtsoff.bankagg.ui.common.BrandAvatar
 import ru.maxrubtsoff.bankagg.ui.common.LocalAmountsHidden
 import ru.maxrubtsoff.bankagg.ui.common.MoneyText
@@ -70,7 +72,7 @@ fun DebtRow(v: DebtView, today: LocalDate, onClick: () -> Unit) {
             }
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            MoneyText(DebtText.whole(v.remainingTotal).format(), style = Amounts.Row, maxLines = 1, softWrap = false)
+            AmountText(DebtText.whole(v.remainingTotal).format(), style = Amounts.Row, minSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
             MoneyText(
                 "из " + DebtText.whole(v.totalToRepay).let { if (hide) it.format() else DebtText.plain(it) },
                 style = Amounts.Small, color = Slitok.Muted, maxLines = 1, softWrap = false
