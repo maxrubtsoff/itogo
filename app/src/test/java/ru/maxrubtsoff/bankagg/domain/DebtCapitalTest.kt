@@ -102,6 +102,14 @@ class DebtCapitalTest {
         assertTrue(b.iOwe.open.isEmpty())
     }
 
+    @Test fun board_visibleSides_onlyWithDebts() {
+        assertEquals(emptyList<Any>(), DebtMath.board(emptyList(), d(3, 1)).visibleSides)
+        val b = DebtMath.board(listOf(debt(id = "a")), d(3, 1))
+        assertEquals(listOf(DebtSide.OWED_TO_ME), b.visibleSides.map { it.side })
+        val repaid = debt(id = "r", payments = listOf(DebtPayment("p", d(2, 1), Money.ofMinor(300_000L))))
+        assertEquals(1, DebtMath.board(listOf(repaid), d(3, 10)).visibleSides.size)
+    }
+
     @Test fun board_archive_repaidAndClosed() {
         val repaid = debt(id = "r", payments = listOf(DebtPayment("p", d(2, 1), Money.ofMinor(300_000L))))
         val closed = debt(id = "c", closedAt = d(3, 5))

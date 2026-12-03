@@ -109,6 +109,10 @@ data class DebtSideSummary(
 )
 
 data class DebtBoard(val owedToMe: DebtSideSummary, val iOwe: DebtSideSummary) {
+    /** The sides that have any debt, open or repaid; an empty side is not shown (U-83). */
+    val visibleSides: List<DebtSideSummary>
+        get() = listOf(owedToMe, iOwe).filter { it.open.isNotEmpty() || it.archive.isNotEmpty() }
+
     fun of(side: DebtSide): DebtSideSummary = if (side == DebtSide.OWED_TO_ME) owedToMe else iOwe
 }
 

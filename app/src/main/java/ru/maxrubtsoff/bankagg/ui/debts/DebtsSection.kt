@@ -113,7 +113,7 @@ fun DebtsSection(vm: DebtsViewModel, onOpen: (String) -> Unit, onCreate: (DebtSi
             }
         } else {
             Spacer(Modifier.height(12.dp))
-            SidesPanel(b.owedToMe, b.iOwe)
+            SidesPanel(b.owedToMe, b.iOwe, b.visibleSides)
             if (b.owedToMe.open.isNotEmpty()) SideGroup(b.owedToMe, Modifier.padding(top = 22.dp), today, onOpen)
             if (b.iOwe.open.isNotEmpty()) SideGroup(b.iOwe, Modifier.padding(top = if (b.owedToMe.open.isNotEmpty()) 14.dp else 22.dp), today, onOpen)
             if (archive.isNotEmpty()) {
@@ -158,21 +158,26 @@ fun DebtsSection(vm: DebtsViewModel, onOpen: (String) -> Unit, onCreate: (DebtSi
 
 /** Both sides in one plate: what is left, the nearest payment, and the net at the bottom. */
 @Composable
-private fun SidesPanel(toMe: DebtSideSummary, byMe: DebtSideSummary) {
+private fun SidesPanel(toMe: DebtSideSummary, byMe: DebtSideSummary, visible: List<DebtSideSummary>) {
     val hide = LocalAmountsHidden.current
     Panel(Modifier.fillMaxWidth(), radius = 20.dp) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp)) {
-            // No intrinsic height: the sums shrink to fit (AmountText measures in a subcompose), so the
-            // divider is drawn on the left edge of the right half instead.
-            Row(Modifier.fillMaxWidth()) {
-                SideHalf(toMe, hide, Modifier.weight(1f).padding(end = 12.dp))
-                SideHalf(byMe, hide, Modifier.weight(1f).drawBehind { drawLine(Slitok.Line, Offset.Zero, Offset(0f, size.height), 1.dp.toPx()) }.padding(start = 12.dp))
-            }
-            HorizontalDivider(Modifier.padding(top = 14.dp, bottom = 10.dp), color = Slitok.Line)
-            val net = toMe.remainingTotal.minor - byMe.remainingTotal.minor
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Итого", style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, modifier = Modifier.weight(1f))
-                MoneyText(signedRub(DebtText.whole(ru.maxrubtsoff.bankagg.domain.model.Money.ofMinor(net)).minor), style = Amounts.Small, color = if (net > 0) Slitok.Mint else Slitok.Fg)
+            if (visible.size < 2) {
+                // One side — one plate across the width, no net (it would repeat the sum).
+                SideHalf(visible.first(), hide, Modifier.fillMaxWidth())
+            } else {
+                // No intrinsic height: the sums shrink to fit (AmountText measures in a subcompose), so the
+                // divider is drawn on the left edge of the right half instead.
+                Row(Modifier.fillMaxWidth()) {
+                    SideHalf(toMe, hide, Modifier.weight(1f).padding(end = 12.dp))
+                    SideHalf(byMe, hide, Modifier.weight(1f).drawBehind { drawLine(Slitok.Line, Offset.Zero, Offset(0f, size.height), 1.dp.toPx()) }.padding(start = 12.dp))
+                }
+                HorizontalDivider(Modifier.padding(top = 14.dp, bottom = 10.dp), color = Slitok.Line)
+                val net = toMe.remainingTotal.minor - byMe.remainingTotal.minor
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Итого", style = MaterialTheme.typography.bodyMedium, color = Slitok.Muted, modifier = Modifier.weight(1f))
+                    MoneyText(signedRub(DebtText.whole(ru.maxrubtsoff.bankagg.domain.model.Money.ofMinor(net)).minor), style = Amounts.Small, color = if (net > 0) Slitok.Mint else Slitok.Fg)
+                }
             }
         }
     }
