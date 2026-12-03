@@ -184,6 +184,7 @@ fun CapitalScreen(
                             heroExtra = { HeroDelta(vm, snap.today, CapitalPart.DEPOSITS, onOpenHistory) })
                         CapitalPart.CURRENCY -> CurrencySection(vm, snap, onOpenCurrency, onOpenHistory)
                         CapitalPart.CASH -> CashSection(vm, snap, onOpenHistory)
+                        CapitalPart.DEBTS -> Unit // TODO(F-64 UI): DebtsCapitalSection
                     }
                 }
             }

@@ -490,6 +490,7 @@ private fun CapitalPart.icon() = when (this) {
     CapitalPart.DEPOSITS -> Icons.Filled.Savings
     CapitalPart.CURRENCY -> Icons.Filled.CurrencyExchange
     CapitalPart.CASH -> Icons.Filled.Payments
+    CapitalPart.DEBTS -> Icons.Filled.Payments // TODO(F-64 UI): icon from the mockup
 }
 
 @Composable

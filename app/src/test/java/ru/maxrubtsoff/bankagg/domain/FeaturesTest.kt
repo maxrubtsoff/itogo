@@ -58,6 +58,27 @@ class FeaturesTest {
 
     @Test fun keptLabel_allOrCount() {
         assertEquals("Всё", Features.ALL.keptLabel)
-        assertEquals("2 из 6", Features(setOf(Feature.DEPOSITS, Feature.CASH)).keptLabel)
+        assertEquals("2 из 7", Features(setOf(Feature.DEPOSITS, Feature.CASH)).keptLabel)
+    }
+
+    @Test fun debtsOnly_showsPaymentsTab() {
+        val f = Features(setOf(Feature.DEBTS))
+        assertTrue(f.showDebts)
+        assertTrue(f.showPayments)
+    }
+
+    @Test fun debts_capitalPart() {
+        assertEquals(setOf(CapitalPart.DEBTS), Features(setOf(Feature.DEBTS)).capitalParts)
+    }
+
+    /** F-64: a choice saved before debts existed keeps them off. */
+    @Test fun decode_savedSetWithoutDebts_keepsDebtsOff() {
+        assertFalse(Features.decode(setOf("deposits", "cashback", "subscriptions")).showDebts)
+        val on = Features(setOf(Feature.DEPOSITS, Feature.DEBTS))
+        assertTrue(Features.decode(Features.encode(on)).showDebts)
+    }
+
+    @Test fun decode_null_includesDebts() {
+        assertTrue(Features.decode(null).showDebts)
     }
 }

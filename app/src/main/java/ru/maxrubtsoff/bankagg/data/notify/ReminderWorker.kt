@@ -51,7 +51,8 @@ suspend fun ru.maxrubtsoff.bankagg.di.AppContainer.checkReminders() {
     val hidden = this.settings.amountsHidden.first()
     val subs = subscriptionRepository.observeAll().first()
     val features = this.settings.currentFeatures()
-    val due = Reminders.due(today, deposits, filled, settings, hidden, reminders.sent(), subs, features)
+    val debts = debtRepository.observeAll().first()
+    val due = Reminders.due(today, deposits, filled, settings, hidden, reminders.sent(), subs, features, debts = debts)
     due.forEach { notifier.show(it) }
     reminders.markSent(due.map { it.id })
 }

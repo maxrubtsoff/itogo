@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Percent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -130,6 +131,7 @@ fun NotificationsScreen(reminders: ReminderRepository, notifier: AppNotifier, fe
                                 ReminderKind.DEPOSIT_ENDING -> Triple(kind.label, Icons.Filled.EventAvailable, Slitok.Violet)
                                 ReminderKind.CASHBACK_MONTH -> Triple(kind.label, Icons.Filled.Percent, Slitok.Mint)
                                 ReminderKind.SUBSCRIPTION -> Triple(kind.label, Icons.Filled.Autorenew, Slitok.Sky)
+                                ReminderKind.DEBT_PAYMENT -> Triple(kind.label, Icons.Filled.Payments, Slitok.Rose) // TODO(F-64 UI): icon from the mockup
                             }
                         )
                     }
@@ -140,6 +142,7 @@ fun NotificationsScreen(reminders: ReminderRepository, notifier: AppNotifier, fe
                         "Новый банк" -> s.newBank
                         "Вклад заканчивается" -> s.depositEnding
                         ReminderKind.SUBSCRIPTION.label -> s.subscriptions
+                        ReminderKind.DEBT_PAYMENT.label -> s.debts
                         else -> s.cashbackMonth
                     }
                     ToggleLine(name, icon, color, on) { v ->
@@ -148,6 +151,7 @@ fun NotificationsScreen(reminders: ReminderRepository, notifier: AppNotifier, fe
                                 "Новый банк" -> s.copy(newBank = v)
                                 "Вклад заканчивается" -> s.copy(depositEnding = v)
                                 ReminderKind.SUBSCRIPTION.label -> s.copy(subscriptions = v)
+                                ReminderKind.DEBT_PAYMENT.label -> s.copy(debts = v)
                                 else -> s.copy(cashbackMonth = v)
                             }
                         )

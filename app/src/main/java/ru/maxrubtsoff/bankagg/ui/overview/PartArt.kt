@@ -31,7 +31,7 @@ fun CapitalPartArt(part: CapitalPart, modifier: Modifier = Modifier) {
                 CapitalPart.ACCOUNTS -> card()
                 CapitalPart.DEPOSITS -> safe()
                 CapitalPart.CURRENCY -> coins()
-                CapitalPart.CASH -> cash()
+                CapitalPart.CASH, CapitalPart.DEBTS -> cash() // TODO(F-64 UI): own art for DEBTS
             }
         }
     }

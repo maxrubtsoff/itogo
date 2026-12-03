@@ -46,6 +46,7 @@ fun CapitalPart.color(): Color = when (this) {
     CapitalPart.DEPOSITS -> Slitok.Violet
     CapitalPart.CURRENCY -> Slitok.Sky
     CapitalPart.CASH -> Slitok.Sand
+    CapitalPart.DEBTS -> Slitok.Rose
 }
 
 val CapitalPart.label: String
@@ -54,6 +55,7 @@ val CapitalPart.label: String
         CapitalPart.DEPOSITS -> "Вклады"
         CapitalPart.CURRENCY -> "Валюта"
         CapitalPart.CASH -> "Наличные"
+        CapitalPart.DEBTS -> "Долги"
     }
 
 /** "+4 700 ₽" / "−1 200 ₽" / "0 ₽" with a real minus sign. */

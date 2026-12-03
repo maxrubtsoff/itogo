@@ -46,7 +46,7 @@ object CapitalSummary {
                     moveMinor = move
                 )
             }
-            CapitalPart.CASH -> SummaryLine("", moveMinor = move)
+            CapitalPart.CASH, CapitalPart.DEBTS -> SummaryLine("", moveMinor = move)
         }
     }
 

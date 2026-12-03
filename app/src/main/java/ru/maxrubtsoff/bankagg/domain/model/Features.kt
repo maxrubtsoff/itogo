@@ -7,7 +7,9 @@ enum class Feature(val key: String, val capitalPart: CapitalPart?) {
     CURRENCY("currency", CapitalPart.CURRENCY),
     CASH("cash", CapitalPart.CASH),
     CASHBACK("cashback", null),
-    SUBSCRIPTIONS("subscriptions", null);
+    SUBSCRIPTIONS("subscriptions", null),
+    /** Off for those who saved a choice before it existed: decode doesn't add it (F-64). */
+    DEBTS("debts", CapitalPart.DEBTS);
 
     companion object {
         fun fromKey(key: String?): Feature? = entries.firstOrNull { it.key == key }
@@ -33,8 +35,10 @@ data class Features(val enabled: Set<Feature>) {
     val showCashback: Boolean get() = has(Feature.CASHBACK)
     val showSubscriptions: Boolean get() = has(Feature.SUBSCRIPTIONS)
 
-    /** The «Платежи» tab: cashback, subscriptions, or both. */
-    val showPayments: Boolean get() = showCashback || showSubscriptions
+    val showDebts: Boolean get() = has(Feature.DEBTS)
+
+    /** The «Платежи» tab: cashback, subscriptions, debts, or any of them. */
+    val showPayments: Boolean get() = showCashback || showSubscriptions || showDebts
 
     /**
      * The «Обзор» tab shows the parts of the capital and the cashback card:

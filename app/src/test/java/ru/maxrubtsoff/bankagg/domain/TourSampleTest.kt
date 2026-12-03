@@ -56,7 +56,7 @@ class TourSampleTest {
 
     @Test fun capitalIsCountedWithoutExceptions() {
         val snap = TourSample.capital(today)
-        assertEquals(CapitalPart.entries.size, snap.parts.size)
+        assertEquals(CapitalPart.entries.size - 1, snap.parts.size) // no demo debts
         assertTrue(snap.parts.all { it.hasData && it.valueMinor > 0 })
         assertEquals(snap.parts.sumOf { it.valueMinor }, snap.totalMinor)
         assertTrue(snap.currency.missingRates.isEmpty())

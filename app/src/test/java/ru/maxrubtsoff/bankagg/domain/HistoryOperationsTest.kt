@@ -83,7 +83,7 @@ class HistoryOperationsTest {
             val deposits = SampleDepositRepository(emptyList())
             val settings = SampleSettings(Features.ALL)
             val day = object : Today { override val date = MutableStateFlow(today) }
-            val getCapital = GetCapital(ledger, deposits, fx, rates, cash, settings, day)
+            val getCapital = GetCapital(ledger, deposits, fx, rates, cash, settings, day, ru.maxrubtsoff.bankagg.data.repository.sample.SampleDebtRepository())
             val direct = object : TransactionRunner { override suspend fun <T> run(block: suspend () -> T): T = block() }
             ops = HistoryOperations(ledger, Events(events), cash, fx, deposits, history, rates, settings, getCapital, direct, day, zone)
         }

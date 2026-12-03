@@ -26,6 +26,8 @@ import ru.maxrubtsoff.bankagg.domain.repository.FxRepository
 import ru.maxrubtsoff.bankagg.domain.repository.LedgerRepository
 import ru.maxrubtsoff.bankagg.domain.repository.RatesRepository
 import ru.maxrubtsoff.bankagg.domain.repository.SettingsRepository
+import ru.maxrubtsoff.bankagg.data.repository.sample.SampleDebtRepository
+import ru.maxrubtsoff.bankagg.domain.repository.DebtRepository
 import ru.maxrubtsoff.bankagg.domain.repository.SubscriptionRepository
 import ru.maxrubtsoff.bankagg.domain.repository.Today
 import ru.maxrubtsoff.bankagg.domain.usecase.GetCapital
@@ -58,6 +60,7 @@ class SandboxContainer(context: Context, val today: Today, features: Features) {
     val cashbackRepository: CashbackRepository = SampleCashbackRepository(sample.cashback)
     val cashbackShotRepository = SampleCashbackShotRepository()
     val subscriptionRepository: SubscriptionRepository = SampleSubscriptionRepository(sample.subscriptions)
+    val debtRepository: DebtRepository = SampleDebtRepository()
     val capitalHistory: ru.maxrubtsoff.bankagg.domain.repository.CapitalHistoryRepository = ru.maxrubtsoff.bankagg.data.repository.sample.SampleCapitalHistory()
 
     // Pickers and OCR are never really used in a tour; these only satisfy what the view-models ask for.
@@ -76,6 +79,6 @@ class SandboxContainer(context: Context, val today: Today, features: Features) {
         })
     }
     val getCapital by lazy {
-        GetCapital(ledgerRepository, depositRepository, fxRepository, ratesRepository, cashRepository, settings, today)
+        GetCapital(ledgerRepository, depositRepository, fxRepository, ratesRepository, cashRepository, settings, today, debtRepository)
     }
 }

@@ -11,7 +11,7 @@ import java.time.LocalDate
 
 class ReminderSettingsTest {
 
-    private val off = ReminderSettings(newBank = false, depositEnding = false, cashbackMonth = false, subscriptions = false)
+    private val off = ReminderSettings(newBank = false, depositEnding = false, cashbackMonth = false, subscriptions = false, debts = false)
 
     @Test fun any_falseOnlyWhenAllOff() {
         assertFalse(off.any)
@@ -19,6 +19,7 @@ class ReminderSettingsTest {
         assertTrue(off.copy(depositEnding = true).any)
         assertTrue(off.copy(cashbackMonth = true).any)
         assertTrue(off.copy(subscriptions = true).any)
+        assertTrue(off.copy(debts = true).any)
     }
 
     @Test fun subscriptionsOff_suppressesSubscriptions_notCashback() {

@@ -24,6 +24,7 @@ class ReminderStore(context: Context) : ReminderRepository {
             .putInt(KEY_DAYS, settings.daysBefore)
             .putBoolean(KEY_CASHBACK, settings.cashbackMonth)
             .putBoolean(KEY_SUB, settings.subscriptions)
+            .putBoolean(KEY_DEBT, settings.debts)
             .apply()
         _settings.value = settings
     }
@@ -49,7 +50,8 @@ class ReminderStore(context: Context) : ReminderRepository {
         depositEnding = prefs.getBoolean(KEY_DEPOSIT, true),
         daysBefore = prefs.getInt(KEY_DAYS, 3),
         cashbackMonth = prefs.getBoolean(KEY_CASHBACK, true),
-        subscriptions = prefs.getBoolean(KEY_SUB, true)
+        subscriptions = prefs.getBoolean(KEY_SUB, true),
+        debts = prefs.getBoolean(KEY_DEBT, true)
     )
 
     private companion object {
@@ -58,6 +60,7 @@ class ReminderStore(context: Context) : ReminderRepository {
         const val KEY_DAYS = "days_before"
         const val KEY_CASHBACK = "cashback_month"
         const val KEY_SUB = "subscriptions"
+        const val KEY_DEBT = "debt_payment"
         const val KEY_SENT = "sent"
         const val KEY_SENT_ORDER = "sent_order"
         const val SEP = ""

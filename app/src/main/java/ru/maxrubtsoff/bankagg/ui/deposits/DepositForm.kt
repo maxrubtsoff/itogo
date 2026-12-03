@@ -77,11 +77,7 @@ fun parseRubles(text: String): Money? {
     return if (minor > 0) Money.ofMinor(minor) else null
 }
 
-fun parseRateBp(text: String): Int? {
-    val d = text.trim().replace(',', '.').replace("%", "").trim().toDoubleOrNull() ?: return null
-    if (d <= 0.0 || d > 100.0) return null
-    return Math.round(d * 100).toInt()
-}
+fun parseRateBp(text: String): Int? = ru.maxrubtsoff.bankagg.domain.model.RateText.parseBp(text)
 
 /** Money → input text in rubles ("500000" / "500000.50"). */
 fun moneyInput(m: Money): String =

@@ -13,9 +13,11 @@ data class ReminderSettings(
     val daysBefore: Int = 3,
     val cashbackMonth: Boolean = true,
     /** The day before a subscription payment (B-61): its own switch, apart from the cashback month. */
-    val subscriptions: Boolean = true
+    val subscriptions: Boolean = true,
+    /** The day of a planned debt payment (F-64). */
+    val debts: Boolean = true
 ) {
-    val any: Boolean get() = newBank || depositEnding || cashbackMonth || subscriptions
+    val any: Boolean get() = newBank || depositEnding || cashbackMonth || subscriptions || debts
 
     companion object {
         val DAY_CHOICES = listOf(1, 3, 7)
@@ -31,9 +33,10 @@ data class Reminder(
     val depositId: String? = null,
     val bank: BankBrand? = null,
     /** The subscription's own look for the big icon (F-33). */
-    val decor: BrandDecor? = null
+    val decor: BrandDecor? = null,
+    val debtId: String? = null
 ) {
-    enum class Kind { DEPOSIT_ENDING, CASHBACK_MONTH, SUBSCRIPTION }
+    enum class Kind { DEPOSIT_ENDING, CASHBACK_MONTH, SUBSCRIPTION, DEBT_PAYMENT }
 }
 
 /**
@@ -45,7 +48,8 @@ enum class ReminderKind(val label: String, val short: String) {
     NEW_BANK("Новый банк", "новые банки"),
     DEPOSIT_ENDING("Вклад заканчивается", "вклады"),
     CASHBACK_MONTH("Новый месяц кэшбэка", "кэшбэк"),
-    SUBSCRIPTION("Списание подписки", "подписки")
+    SUBSCRIPTION("Списание подписки", "подписки"),
+    DEBT_PAYMENT("Платёж по долгу", "долги")
 }
 
 object ReminderKinds {
@@ -55,6 +59,7 @@ object ReminderKinds {
         if (features.has(Feature.DEPOSITS)) add(ReminderKind.DEPOSIT_ENDING)
         if (features.showCashback) add(ReminderKind.CASHBACK_MONTH)
         if (features.showSubscriptions) add(ReminderKind.SUBSCRIPTION)
+        if (features.showDebts) add(ReminderKind.DEBT_PAYMENT)
     }
 
     /** «Новые банки, вклады, кэшбэк» — the line under «Уведомления» in settings. */
@@ -84,7 +89,8 @@ object Reminders {
         sent: Set<String>,
         subscriptions: List<Subscription> = emptyList(),
         /** Nothing is reminded about a section the user doesn't keep (U-52). */
-        features: Features = Features.ALL
+        features: Features = Features.ALL,
+        debts: List<Debt> = emptyList()
     ): List<Reminder> {
         val out = mutableListOf<Reminder>()
         val kinds = ReminderKinds.of(features)
@@ -116,6 +122,18 @@ object Reminders {
             if (id !in sent) {
                 val month = today.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale("ru")).replaceFirstChar { it.uppercase() }
                 out += Reminder(id, Reminder.Kind.CASHBACK_MONTH, "$month начался", "Кэшбэк на месяц ещё не добавлен")
+            }
+        }
+        // F-64: the day of a planned payment that is not covered yet, both sides alike.
+        if (settings.debts && ReminderKind.DEBT_PAYMENT in kinds) debts.forEach { d ->
+            val v = DebtMath.view(d, today)
+            if (v.state != DebtState.ACTIVE && v.state != DebtState.OVERDUE) return@forEach
+            v.rows.filter { it.planned.date == today && it.covered.minor < it.planned.amount.minor }.forEach { r ->
+                val id = "debt:${d.id}:${r.planned.date}"
+                if (id in sent) return@forEach
+                val sum = if (hidden) "•••• ₽" else (r.planned.amount - r.covered).format()
+                val who = if (d.side == DebtSide.OWED_TO_ME) "Мне должны" else "Я должен"
+                out += Reminder(id, Reminder.Kind.DEBT_PAYMENT, "Сегодня платёж по долгу „${d.title}“ · $sum", listOfNotNull(who, d.counterparty).joinToString(" · "), debtId = d.id)
             }
         }
         return out

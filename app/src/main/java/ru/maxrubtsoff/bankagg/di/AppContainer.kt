@@ -1,7 +1,9 @@
 package ru.maxrubtsoff.bankagg.di
 
 import java.io.File
+import ru.maxrubtsoff.bankagg.data.repository.DebtRepositoryImpl
 import ru.maxrubtsoff.bankagg.data.repository.SubscriptionRepositoryImpl
+import ru.maxrubtsoff.bankagg.domain.repository.DebtRepository
 import ru.maxrubtsoff.bankagg.domain.repository.SubscriptionRepository
 import ru.maxrubtsoff.bankagg.data.security.PhoneKeys
 import ru.maxrubtsoff.bankagg.domain.usecase.CheckPin
@@ -148,6 +150,7 @@ class AppContainer(context: Context) {
     val autoBackup by lazy { AutoBackup(db, backupManager, settings) }
     val backupPassword by lazy { BackupPassword(appContext) }
     val subscriptionRepository: SubscriptionRepository by lazy { SubscriptionRepositoryImpl(db.subscriptionDao()) }
+    val debtRepository: DebtRepository by lazy { DebtRepositoryImpl(db.debtDao(), db.debtPaymentDao()) }
 
     /** Keeps the notification journal from growing forever (U-33). */
     /**
@@ -187,7 +190,7 @@ class AppContainer(context: Context) {
     val classifyScreenshot by lazy { ClassifyScreenshot(ocrEngine) }
     val refreshRates by lazy { RefreshRates(CbrRatesSource(), ratesRepository, settings) }
     val getCapital by lazy {
-        GetCapital(ledgerRepository, depositRepository, fxRepository, ratesRepository, cashRepository, settings, today)
+        GetCapital(ledgerRepository, depositRepository, fxRepository, ratesRepository, cashRepository, settings, today, debtRepository)
     }
 
     /** The capital's daily points (F-36). */

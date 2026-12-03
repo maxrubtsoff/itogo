@@ -32,6 +32,7 @@ class AppNotifier(context: Context) {
             nm.createNotificationChannel(NotificationChannel(CH_CASHBACK, "Кэшбэк", NotificationManager.IMPORTANCE_DEFAULT))
             nm.createNotificationChannel(NotificationChannel(CH_BANKS, "Банки", NotificationManager.IMPORTANCE_DEFAULT))
             nm.createNotificationChannel(NotificationChannel(CH_SUBS, "Подписки", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(CH_DEBTS, "Долги", NotificationManager.IMPORTANCE_DEFAULT))
         }
     }
 
@@ -47,6 +48,7 @@ class AppNotifier(context: Context) {
             Reminder.Kind.DEPOSIT_ENDING -> CH_DEPOSITS to (OPEN_DEPOSIT + (r.depositId ?: ""))
             Reminder.Kind.CASHBACK_MONTH -> CH_CASHBACK to OPEN_CASHBACK
             Reminder.Kind.SUBSCRIPTION -> CH_SUBS to OPEN_SUBSCRIPTIONS
+            Reminder.Kind.DEBT_PAYMENT -> CH_DEBTS to (OPEN_DEBT + (r.debtId ?: ""))
         }
         val n = NotificationCompat.Builder(appContext, channel)
             .setSmallIcon(R.drawable.ic_notification)
@@ -61,6 +63,7 @@ class AppNotifier(context: Context) {
                 Reminder.Kind.DEPOSIT_ENDING -> "Скоро закончится вклад"
                 Reminder.Kind.CASHBACK_MONTH -> "Новый месяц кэшбэка"
                 Reminder.Kind.SUBSCRIPTION -> "Скоро списание по подписке"
+                Reminder.Kind.DEBT_PAYMENT -> "Платёж по долгу"
             })
             .build()
         post(r.id.hashCode(), n)
@@ -126,6 +129,7 @@ class AppNotifier(context: Context) {
         const val OPEN_CASHBACK = "cashback"
         const val OPEN_NEW_BANKS = "new_banks"
         const val OPEN_SUBSCRIPTIONS = "subscriptions"
+        const val OPEN_DEBT = "debt:"
 
         /** «Что храним» — where a widget of a switched-off section leads (U-52). */
         const val OPEN_FEATURES = "features"
@@ -133,5 +137,6 @@ class AppNotifier(context: Context) {
         private const val CH_CASHBACK = "cashback"
         private const val CH_BANKS = "banks"
         private const val CH_SUBS = "subscriptions"
+        private const val CH_DEBTS = "debts"
     }
 }

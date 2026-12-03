@@ -47,7 +47,9 @@ object TourSample {
     /** Total capital over the example data, all four parts counted. */
     fun capital(today: LocalDate): CapitalSnapshot {
         val d = data(today)
-        return CapitalCalculator.compute(d.accounts, d.deposits, d.fxOps, d.rates, d.cash, CapitalPart.entries.toSet(), today)
+        val sample = CapitalPart.entries.filter { it != CapitalPart.DEBTS }.toSet() // no demo debts yet (F-64)
+        val snap = CapitalCalculator.compute(d.accounts, d.deposits, d.fxOps, d.rates, d.cash, sample, today)
+        return snap.copy(parts = snap.parts.filter { it.part in sample })
     }
 
     // --- Accounts -----------------------------------------------------------

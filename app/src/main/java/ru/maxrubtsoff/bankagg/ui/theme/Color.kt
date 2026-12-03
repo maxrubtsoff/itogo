@@ -31,9 +31,12 @@ object Slitok {
     /** Capital parts: currency and cash. */
     val Sky = Color(0xFF6CC4E8)
     val Sand = Color(0xFFCBB89A)
+    /** Debts (F-64). */
+    val Rose = Color(0xFFE58FB4)
 
     // Tints and overlays used across screens.
     val BrassTint = Color(0x1FD7A74A)     // brass @ 12% — soft accent fill
+    val RoseTint = Color(0x1FE58FB4)      // rose @ 12% — soft debts fill
     val BrassPill = Color(0x26D7A74A)     // brass @ 15% — active pill
     val BrassLine = Color(0x55D7A74A)     // brass @ 33% — accent border
     val BrassEdge = Color(0x8CD7A74A)     // brass @ 55% — strong accent border

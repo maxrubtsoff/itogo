@@ -68,7 +68,8 @@ object CapitalReconstruction {
         cash: CashBalance?,
         included: Set<CapitalPart>,
         today: LocalDate,
-        zone: ZoneId = ZoneId.systemDefault()
+        zone: ZoneId = ZoneId.systemDefault(),
+        debts: List<Debt> = emptyList()
     ): List<CapitalPoint> {
         val hasAnything = accounts.isNotEmpty() || deposits.isNotEmpty() || fxOps.isNotEmpty() || cash != null
         if (!hasAnything) return emptyList()
@@ -95,7 +96,8 @@ object CapitalReconstruction {
             val depositsMinor = CapitalPast.depositsOn(deposits, day)
             val parts = mapOf(
                 CapitalPart.ACCOUNTS to accountsMinor, CapitalPart.DEPOSITS to depositsMinor,
-                CapitalPart.CURRENCY to currencyMinor, CapitalPart.CASH to cashMinor
+                CapitalPart.CURRENCY to currencyMinor, CapitalPart.CASH to cashMinor,
+                CapitalPart.DEBTS to DebtMath.capitalValue(debts, day)
             )
             out += CapitalPoint(day, parts.filterKeys { it in included }.values.sum(), parts)
             day = day.plusDays(1)

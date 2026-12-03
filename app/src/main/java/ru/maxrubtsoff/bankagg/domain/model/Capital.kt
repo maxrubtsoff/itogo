@@ -3,9 +3,9 @@ package ru.maxrubtsoff.bankagg.domain.model
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** The four parts of total capital, in display order. */
+/** The parts of total capital, in display order. */
 enum class CapitalPart(val key: String) {
-    ACCOUNTS("accounts"), DEPOSITS("deposits"), CURRENCY("currency"), CASH("cash");
+    ACCOUNTS("accounts"), DEPOSITS("deposits"), CURRENCY("currency"), CASH("cash"), DEBTS("debts");
 
     companion object {
         fun fromKey(key: String?): CapitalPart? = entries.firstOrNull { it.key == key }
@@ -27,7 +27,9 @@ data class CapitalSnapshot(
     val currency: CurrencySummary,
     val cash: CashBalance?,
     /** When the capital last changed by an event (F-37); null — never. Daily interest is not an event. */
-    val lastChangedAt: Long? = null
+    val lastChangedAt: Long? = null,
+    /** Debts that count today (F-64): open ones, not closed or repaid. */
+    val openDebts: List<Debt> = emptyList()
 ) {
     /** Average monthly income of the active deposits, in minor units. */
     val depositsMonthlyMinor: Long
@@ -93,7 +95,8 @@ object CapitalCalculator {
         rates: List<FxRate>,
         cash: CashBalance?,
         included: Set<CapitalPart>,
-        today: LocalDate
+        today: LocalDate,
+        debts: List<Debt> = emptyList()
     ): CapitalSnapshot {
         val rub = accounts.filter { it.currency == Currencies.RUB }
         val foreign = accounts.filter { it.currency != Currencies.RUB }
@@ -133,7 +136,9 @@ object CapitalCalculator {
             Triple(CapitalPart.ACCOUNTS, accountsMinor, rub.isNotEmpty()),
             Triple(CapitalPart.DEPOSITS, depositsMinor, active.isNotEmpty()),
             Triple(CapitalPart.CURRENCY, currency.valueMinor, !currency.isEmpty),
-            Triple(CapitalPart.CASH, cashMinor, cash != null && (cashMinor != 0L || cash.updatedAt > 0L))
+            Triple(CapitalPart.CASH, cashMinor, cash != null && (cashMinor != 0L || cash.updatedAt > 0L)),
+            // F-64: «должны мне» plus, «должен я» minus, body + interest still to pay.
+            Triple(CapitalPart.DEBTS, DebtMath.capitalValue(debts, today), debts.any { DebtMath.isOpen(it, today) })
         )
         val total = raw.filter { it.first in included }.sumOf { it.second }
         // Shares are for the bar: only positive included parts take room.
@@ -157,7 +162,8 @@ object CapitalCalculator {
             depositsAccruedMinor = accruedMinor,
             currency = currency,
             cash = cash,
-            lastChangedAt = lastChangeOf(accounts, cash, fxOps, deposits, today)
+            lastChangedAt = lastChangeOf(accounts, cash, fxOps, deposits, today, debts = debts),
+            openDebts = debts.filter { DebtMath.isOpen(it, today) }
         )
     }
 
@@ -172,7 +178,8 @@ object CapitalCalculator {
         fxOps: List<FxOperation>,
         deposits: List<Deposit>,
         today: LocalDate,
-        zone: ZoneId = ZoneId.systemDefault()
+        zone: ZoneId = ZoneId.systemDefault(),
+        debts: List<Debt> = emptyList()
     ): Long? {
         fun at(day: LocalDate) = day.atStartOfDay(zone).toInstant().toEpochMilli()
         val times = accounts.map { it.updatedAt } +
@@ -182,7 +189,8 @@ object CapitalCalculator {
                 listOf(d.createdAt) +
                     d.topUps.filter { !it.date.isAfter(today) }.map { at(it.date) } +
                     (if (d.endDate.isBefore(today)) listOf(at(d.endDate.plusDays(1))) else emptyList())
-            }
+            } +
+            debts.flatMap { d -> listOf(d.createdAt) + d.payments.filter { !it.date.isAfter(today) }.map { at(it.date) } }
         return times.filter { it > 0L }.maxOrNull()
     }
 }

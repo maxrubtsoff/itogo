@@ -19,6 +19,8 @@ import ru.maxrubtsoff.bankagg.data.local.AccountEntity
 import ru.maxrubtsoff.bankagg.data.local.AppDatabase
 import ru.maxrubtsoff.bankagg.data.local.CashbackEntity
 import ru.maxrubtsoff.bankagg.data.local.CashbackShotEntity
+import ru.maxrubtsoff.bankagg.data.local.DebtEntity
+import ru.maxrubtsoff.bankagg.data.local.DebtPaymentEntity
 import ru.maxrubtsoff.bankagg.data.local.DepositEntity
 import ru.maxrubtsoff.bankagg.data.local.DepositShotEntity
 import ru.maxrubtsoff.bankagg.data.local.EventEntity
@@ -67,6 +69,8 @@ class BackupManager(
     private val topUps get() = db.depositTopUpDao()
     private val capitalDays get() = db.capitalSnapshotDao()
     private val subscriptions get() = db.subscriptionDao()
+    private val debts get() = db.debtDao()
+    private val debtPayments get() = db.debtPaymentDao()
 
     /**
      * One copy in the list (U-30): when it was made and by what. [ref] is how to
@@ -395,12 +399,34 @@ class BackupManager(
             }
         })
 
+        // v11: debts and their payments (F-64).
+        root.put("debts", JSONArray().apply {
+            debts.all().forEach { d ->
+                put(JSONObject().apply {
+                    put("id", d.id); put("side", d.side); put("title", d.title); put("counterparty", d.counterparty ?: JSONObject.NULL)
+                    put("principalMinor", d.principalMinor); put("startEpochDay", d.startEpochDay)
+                    put("firstEpochDay", d.firstEpochDay ?: JSONObject.NULL); put("endEpochDay", d.endEpochDay)
+                    put("period", d.period); put("method", d.method); put("rateBp", d.rateBp)
+                    put("totalMinor", d.totalMinor ?: JSONObject.NULL); put("closedEpochDay", d.closedEpochDay ?: JSONObject.NULL)
+                    put("createdAt", d.createdAt)
+                })
+            }
+        })
+        root.put("debtPayments", JSONArray().apply {
+            debtPayments.all().forEach { p ->
+                put(JSONObject().apply {
+                    put("id", p.id); put("debtId", p.debtId); put("epochDay", p.epochDay)
+                    put("amountMinor", p.amountMinor); put("note", p.note ?: JSONObject.NULL)
+                })
+            }
+        })
+
         // v7: the capital's daily points (F-36).
         root.put("capitalDays", JSONArray().apply {
             capitalDays.all().forEach { c ->
                 put(JSONObject().apply {
                     put("date", c.date); put("totalMinor", c.totalMinor); put("accountsMinor", c.accountsMinor)
-                    put("depositsMinor", c.depositsMinor); put("fxMinor", c.fxMinor); put("cashMinor", c.cashMinor)
+                    put("depositsMinor", c.depositsMinor); put("fxMinor", c.fxMinor); put("cashMinor", c.cashMinor); put("debtsMinor", c.debtsMinor)
                 })
             }
         })
@@ -483,6 +509,8 @@ class BackupManager(
         val deposits: List<DepositEntity>,
         val depositTopUps: List<DepositTopUpEntity> = emptyList(),
         val capitalDays: List<CapitalSnapshotEntity> = emptyList(),
+        val debts: List<DebtEntity> = emptyList(),
+        val debtPayments: List<DebtPaymentEntity> = emptyList(),
         val depositShots: List<DepositShotEntity>,
         val fxOperations: List<FxOperationEntity>,
         val cash: CashEntity?,
@@ -525,6 +553,8 @@ class BackupManager(
             deposits.clear()
             topUps.clear()
             capitalDays.clear()
+            debtPayments.clear()
+            debts.clear()
             depositShots.clear()
             fx.clear()
             fx.clearCash()
@@ -539,6 +569,8 @@ class BackupManager(
             snapshot.deposits.forEach { deposits.upsert(it) }
             snapshot.depositTopUps.forEach { topUps.upsert(it) }
             capitalDays.upsertAll(snapshot.capitalDays)
+            snapshot.debts.forEach { debts.upsert(it) }
+            snapshot.debtPayments.forEach { debtPayments.upsert(it) }
             snapshot.depositShots.forEach { depositShots.upsert(it) }
             snapshot.fxOperations.forEach { fx.upsert(it) }
             snapshot.cash?.let { fx.setCash(it) }
@@ -664,7 +696,26 @@ class BackupManager(
             capitalDays = root.objects("capitalDays").map { o ->
                 CapitalSnapshotEntity(
                     o.getLong("date"), o.getLong("totalMinor"), o.getLong("accountsMinor"),
-                    o.getLong("depositsMinor"), o.getLong("fxMinor"), o.getLong("cashMinor")
+                    o.getLong("depositsMinor"), o.getLong("fxMinor"), o.getLong("cashMinor"), o.optLong("debtsMinor", 0L)
+                )
+            },
+            // v11: older copies have no debts.
+            debts = root.objects("debts").map { o ->
+                DebtEntity(
+                    id = o.getString("id"), side = o.getString("side"), title = o.getString("title"),
+                    counterparty = o.optStringOrNull("counterparty"), principalMinor = o.getLong("principalMinor"),
+                    startEpochDay = o.getLong("startEpochDay"),
+                    firstEpochDay = if (o.isNull("firstEpochDay") || !o.has("firstEpochDay")) null else o.getLong("firstEpochDay"),
+                    endEpochDay = o.getLong("endEpochDay"), period = o.getString("period"), method = o.getString("method"),
+                    rateBp = o.getInt("rateBp"),
+                    totalMinor = if (o.isNull("totalMinor") || !o.has("totalMinor")) null else o.getLong("totalMinor"),
+                    closedEpochDay = if (o.isNull("closedEpochDay") || !o.has("closedEpochDay")) null else o.getLong("closedEpochDay"),
+                    createdAt = o.getLong("createdAt")
+                )
+            },
+            debtPayments = root.objects("debtPayments").map { o ->
+                DebtPaymentEntity(
+                    o.getString("id"), o.getString("debtId"), o.getLong("epochDay"), o.getLong("amountMinor"), o.optStringOrNull("note")
                 )
             },
             deposits = root.objects("deposits").map { o ->
@@ -719,10 +770,10 @@ class BackupManager(
     }
 
     private companion object {
-        // v10: subscription look and pictures (F-33); v7: own bank pictures; v6: banks; v5: cash currency, cash, capital parts, rates (v4: deposits; v3: cashback groupKey).
-        const val FORMAT_VERSION = 10
+        // v11: debts (F-64); v10: subscription look and pictures (F-33); v7: own bank pictures; v6: banks; v5: cash currency, cash, capital parts, rates (v4: deposits; v3: cashback groupKey).
+        const val FORMAT_VERSION = 11
         /** The arrays of the copy that hold what the user entered or the bank told (B-91). */
-        val STAT_KEYS = listOf("accounts", "transactions", "cashback", "deposits", "subscriptions", "fxOperations")
+        val STAT_KEYS = listOf("accounts", "transactions", "cashback", "deposits", "subscriptions", "fxOperations", "debts")
         const val FOLDER = "BankAggregator"
     }
 }

@@ -101,7 +101,7 @@ class SectionVisibilityTest {
     @Test fun reminderSubtitle_namesWhatIsSent() {
         assertEquals("Вклады", ReminderKinds.subtitle(Features(setOf(Feature.DEPOSITS))))
         assertEquals(
-            "Новые банки, вклады, кэшбэк, подписки",
+            "Новые банки, вклады, кэшбэк, подписки, долги",
             ReminderKinds.subtitle(Features.ALL)
         )
         assertEquals("Выключены", ReminderKinds.subtitle(Features(setOf(Feature.CASH))))

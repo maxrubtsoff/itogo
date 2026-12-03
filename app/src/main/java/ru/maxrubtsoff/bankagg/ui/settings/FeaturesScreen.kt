@@ -156,6 +156,7 @@ fun Feature.title(): String = when (this) {
     Feature.CASH -> "Наличные"
     Feature.CASHBACK -> "Кэшбэк"
     Feature.SUBSCRIPTIONS -> "Подписки"
+    Feature.DEBTS -> "Долги" // TODO(F-64 UI)
 }
 
 private fun Feature.subtitle(): String = when (this) {
@@ -165,6 +166,7 @@ private fun Feature.subtitle(): String = when (this) {
     Feature.CASH -> "сумма на руках"
     Feature.CASHBACK -> "категории по месяцам"
     Feature.SUBSCRIPTIONS -> "регулярные списания"
+    Feature.DEBTS -> "мне должны, я должен" // TODO(F-64 UI)
 }
 
 fun Feature.color(): Color = when (this) {
@@ -174,4 +176,5 @@ fun Feature.color(): Color = when (this) {
     Feature.CASH -> Slitok.Sand
     Feature.CASHBACK -> Slitok.Mint
     Feature.SUBSCRIPTIONS -> Slitok.Mint
+    Feature.DEBTS -> Slitok.Rose
 }

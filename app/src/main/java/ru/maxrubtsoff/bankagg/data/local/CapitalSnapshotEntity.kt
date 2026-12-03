@@ -1,5 +1,6 @@
 package ru.maxrubtsoff.bankagg.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Insert
@@ -16,7 +17,9 @@ data class CapitalSnapshotEntity(
     val accountsMinor: Long,
     val depositsMinor: Long,
     val fxMinor: Long,
-    val cashMinor: Long
+    val cashMinor: Long,
+    /** Debts (F-64): old rows have 0. */
+    @ColumnInfo(defaultValue = "0") val debtsMinor: Long = 0L
 )
 
 @Dao
@@ -47,7 +50,8 @@ internal fun CapitalSnapshotEntity.toDomain() = ru.maxrubtsoff.bankagg.domain.mo
         ru.maxrubtsoff.bankagg.domain.model.CapitalPart.ACCOUNTS to accountsMinor,
         ru.maxrubtsoff.bankagg.domain.model.CapitalPart.DEPOSITS to depositsMinor,
         ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CURRENCY to fxMinor,
-        ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CASH to cashMinor
+        ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CASH to cashMinor,
+        ru.maxrubtsoff.bankagg.domain.model.CapitalPart.DEBTS to debtsMinor
     )
 )
 
@@ -56,5 +60,6 @@ internal fun ru.maxrubtsoff.bankagg.domain.model.CapitalPoint.toEntity() = Capit
     valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.ACCOUNTS),
     valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.DEPOSITS),
     valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CURRENCY),
-    valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CASH)
+    valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.CASH),
+    valueOf(ru.maxrubtsoff.bankagg.domain.model.CapitalPart.DEBTS)
 )

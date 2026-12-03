@@ -16,9 +16,10 @@ import java.io.File
         CashbackEntity::class, CashbackShotEntity::class,
         DepositEntity::class, DepositShotEntity::class,
         FxOperationEntity::class, FxRateEntity::class, CashEntity::class, CashChangeEntity::class, SubscriptionEntity::class,
-        DepositTopUpEntity::class, CapitalSnapshotEntity::class
+        DepositTopUpEntity::class, CapitalSnapshotEntity::class,
+        DebtEntity::class, DebtPaymentEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -32,8 +33,29 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun fxDao(): FxDao
     abstract fun depositTopUpDao(): DepositTopUpDao
     abstract fun capitalSnapshotDao(): CapitalSnapshotDao
+    abstract fun debtDao(): DebtDao
+    abstract fun debtPaymentDao(): DebtPaymentDao
 
     companion object {
+
+        /** F-64: debts and their payments; the history of the capital gets a column for them. */
+        private val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debts` (`id` TEXT NOT NULL, `side` TEXT NOT NULL, `title` TEXT NOT NULL, " +
+                        "`counterparty` TEXT, `principalMinor` INTEGER NOT NULL, `startEpochDay` INTEGER NOT NULL, " +
+                        "`firstEpochDay` INTEGER, `endEpochDay` INTEGER NOT NULL, `period` TEXT NOT NULL, `method` TEXT NOT NULL, " +
+                        "`rateBp` INTEGER NOT NULL, `totalMinor` INTEGER, `closedEpochDay` INTEGER, `createdAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `debt_payments` (`id` TEXT NOT NULL, `debtId` TEXT NOT NULL, " +
+                        "`epochDay` INTEGER NOT NULL, `amountMinor` INTEGER NOT NULL, `note` TEXT, PRIMARY KEY(`id`))"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_debt_payments_debtId` ON `debt_payments` (`debtId`)")
+                db.execSQL("ALTER TABLE capital_days ADD COLUMN debtsMinor INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         /** B-95: the day of month a subscription is paid on; old rows have none (taken from the date). */
         private val MIGRATION_19_20 = object : Migration(19, 20) {
@@ -163,7 +185,7 @@ abstract class AppDatabase : RoomDatabase() {
                 // From v10 real data lives here (see the migrations above): a missing migration, or a
                 // downgrade, must not wipe it. It fails to open instead, and [open] answers CORRUPT,
                 // which leaves the file alone. Only the development schemas 1..8 are still rebuilt.
-                .addMigrations(MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
+                .addMigrations(MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
                 .fallbackToDestructiveMigrationFrom(1, 2, 3, 4, 5, 6, 7, 8)
                 .build()
             // Opened now, not at the first query: a file that does not open must be known here.
