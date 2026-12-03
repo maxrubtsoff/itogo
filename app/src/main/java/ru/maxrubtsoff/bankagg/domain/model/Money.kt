@@ -34,6 +34,9 @@ value class Money private constructor(val minor: Long) {
     fun format(currency: String = "RUB"): String =
         formatNumber() + NBSP + Currencies.symbolOf(currency)
 
+    /** [format] with the typographic minus «−» (U+2212) for a negative sum, where the screen shows a total or a part. */
+    fun formatTyped(currency: String = "RUB"): String = format(currency).replaceFirst("-", "−")
+
     companion object {
         /** No-break space: keeps "1 000 ₽" on one line. */
         const val NBSP = " "

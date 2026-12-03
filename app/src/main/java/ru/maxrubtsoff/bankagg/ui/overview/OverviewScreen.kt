@@ -389,7 +389,7 @@ private fun CapitalHero(
                         label = "total"
                     ) { total ->
                         AmountText(
-                            Money.ofMinor(total).format(),
+                            Money.ofMinor(total).formatTyped(),
                             style = MaterialTheme.typography.displaySmall,
                             minSize = 20.sp,
                             modifier = Modifier.padding(end = 12.dp)

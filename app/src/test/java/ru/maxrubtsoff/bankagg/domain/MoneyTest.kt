@@ -59,4 +59,10 @@ class MoneyTest {
     @Test fun formatNumber_noSymbol() {
         assertEquals("1 800 000", Money.ofMajor(1_800_000.0).formatNumber())
     }
+
+    @Test fun formatTyped_negativeUsesTheRealMinus_otherFormatsStay() {
+        assertEquals("−" + "15 100 000 ₽", Money.ofMinor(-1_510_000_000L).formatTyped())
+        assertEquals("1 500 ₽", Money.ofMinor(150_000L).formatTyped())
+        assertEquals("-15 100 000 ₽", Money.ofMinor(-1_510_000_000L).format())
+    }
 }
