@@ -39,8 +39,14 @@ data class DebtDraft(
      * (the body for DIFFERENTIATED, where the payment is the body); null while the draft has errors.
      */
     fun paymentFromEnd(): Money? {
-        val plan = copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it) }?.firstOrNull() ?: return null
-        return if (method == InterestMethod.DIFFERENTIATED) plan.body else plan.amount
+        val rows = copy(byPayment = false).toDebt("preview", 0L)?.let { DebtMath.schedule(it) }.orEmpty()
+        val first = rows.firstOrNull() ?: return null
+        return when (method) {
+            InterestMethod.DIFFERENTIATED -> first.body
+            // The last row may carry the kopeks of rounding above the others: the payment is the largest row, so it fits the same term.
+            InterestMethod.ANNUITY -> Money.ofMinor(rows.maxOf { it.amount.minor })
+            else -> first.amount
+        }
     }
 
     /** The last payment: typed, or counted from the payment sum; null while it cannot be counted. */
