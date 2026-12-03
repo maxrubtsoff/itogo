@@ -222,14 +222,8 @@ object DebtMath {
 
     // --- capital ---
 
-    /** The first day a debt counts: its start, or the day it was entered when it is dated later (a debt on the list is owed already). */
-    private fun countsFrom(debt: Debt): LocalDate {
-        val entered = java.time.Instant.ofEpochMilli(debt.createdAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        return if (debt.startDate.isAfter(entered)) entered else debt.startDate
-    }
-
     fun isOpen(debt: Debt, day: LocalDate): Boolean =
-        !countsFrom(debt).isAfter(day) && (debt.closedAt == null || debt.closedAt.isAfter(day)) &&
+        !debt.startDate.isAfter(day) && (debt.closedAt == null || debt.closedAt.isAfter(day)) &&
             remainingTotal(debt, day).minor > 0L
 
     /** Σ sign · remaining (body + interest) over the open debts: «мне» plus, «я» minus. */
